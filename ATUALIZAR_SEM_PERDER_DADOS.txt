@@ -1,0 +1,15 @@
+ATUALIZACAO DA INTRANET CONECTA
+
+O banco PostgreSQL e externo ao projeto. A atualizacao nao precisa apagar nem recriar banco, usuario ou administrador. O pacote nao contem seu configuracao-local.bat nem seu banco.
+
+1. Guarde uma copia da pasta atual C:\IntrawebSocial e faca backup do banco conforme os procedimentos da sua equipe. O banco e as credenciais permanecem seus.
+2. Feche a janela INICIAR_SERVIDOR_REDE.bat para parar a versao anterior. Usuarios serao desconectados ao reiniciar.
+3. Extraia o ZIP para uma NOVA pasta, por exemplo C:\IntrawebSocial_Atualizado. Evite sobrepor a pasta antiga.
+4. Copie APENAS o arquivo configuracao-local.bat da pasta antiga para a nova, sem mudar a senha nem publicar o arquivo. Ele deve apontar para o MESMO DATABASE_URL de antes.
+5. Na nova pasta, execute INICIAR_SERVIDOR_REDE.bat. A dependencia psycopg usada na versao anterior pode ser reutilizada no mesmo Python. Se houver erro de dependencia, no CMD execute:
+   cd /d C:\IntrawebSocial_Atualizado
+   py -3 -m pip install -r requirements.txt
+6. Acesse http://127.0.0.1:8080, entre com o usuario administrador ja existente, e teste menu do perfil, senha e cards. Nao execute CRIAR_ADMINISTRADOR.bat novamente, nem o importador SQLite, quando estiver usando o banco anterior.
+7. Caso precise retornar a versao anterior, feche a janela da versao nova e inicie a antiga com seu mesmo configuracao-local.bat. Nao apague dados, configuracoes nem banco. Confira o backup antes de qualquer restauracao.
+
+Os arquivos de exemplo nao contem as suas senhas. O acesso ao PostgreSQL real e o comportamento no Windows precisam ser validados no seu ambiente.

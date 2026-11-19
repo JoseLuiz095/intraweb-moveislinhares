@@ -1,0 +1,63 @@
+CONECTA - INTRANET INDEPENDENTE - AMOSTRA COM POSTGRESQL
+
+Esta versao e uma amostra separada do ERP, com React + servidor Python + PostgreSQL. Nao utiliza Docker nem Active Directory. O comunicador foi removido desta versao. A integracao de usuarios e perfis do ERP ainda nao foi implementada.
+
+O QUE FOI FEITO
+- Login com usuario e senha e cadastro manual de usuarios e grupos.
+- Acessos em cards compactos, favicon das paginas web quando disponivel, busca, favoritos e mais acessados por usuario. A contagem registra o clique, nao confirma abertura real.
+- Cadastro de acessos para Geral, grupos e usuarios; instrucoes de instalacao e compatibilidade com o agente Windows corrigido.
+- Mural social com informativos por publico, imagem opcional (PNG, JPEG ou WEBP ate 2 MB), cadastro, edicao, publicacao e rascunho. Um comunicado de exemplo e criado somente em banco novo.
+- Migracao opcional de usuarios, grupos e acessos da amostra SQLite anterior. Mensagens e anexos antigos do comunicador nao sao importados; mantenha backup anterior.
+
+REQUISITOS NO SERVIDOR WINDOWS
+- Python 3.10 ou superior (comando py -3 --version).
+- PostgreSQL instalado e iniciado, acesso de administrador para criar usuario e banco, e pgAdmin ou psql.
+- Este ZIP ja inclui frontend compilado; Node.js so e necessario se for modificar o frontend.
+- Todas as maquinas devem ter acesso de rede ao servidor da intraweb. Para programas locais, o agente precisa estar instalado em cada estacao e usuario Windows.
+
+1. PREPARAR O POSTGRESQL
+No pgAdmin, conecte-se como um administrador do PostgreSQL. Abra o Query Tool conectado ao banco postgres e execute o primeiro comando, substituindo a senha por uma criada para testes:
+
+CREATE ROLE intraweb LOGIN PASSWORD 'SUBSTITUA_POR_UMA_SENHA_DE_TESTE';
+
+Execute em seguida o segundo comando separadamente:
+
+CREATE DATABASE intraweb OWNER intraweb;
+
+Esses comandos criam um novo usuario e banco. Se o usuario ou banco ja existirem, nao os recrie nem altere; use dados de um banco de testes adequado. O usuario deve poder criar tabelas nesse banco. O PostgreSQL precisa ficar acessivel ao servidor Python; nao e necessario expor a porta 5432 a todas as estacoes.
+
+2. EXTRAIR E CONFIGURAR A APLICACAO NO SERVIDOR
+- Extraia o ZIP para C:\IntrawebSocial ou outra pasta propria, separada das amostras anteriores.
+- Copie configuracao-local.exemplo.bat e renomeie a copia para configuracao-local.bat.
+- Clique com botao direito no novo arquivo > Editar. Ajuste DATABASE_URL com usuario, senha, servidor, porta e banco PostgreSQL. Exemplo para PostgreSQL na mesma maquina:
+  set "DATABASE_URL=postgresql://intraweb:SENHA_AQUI@127.0.0.1:5432/intraweb"
+- Nao compartilhe o arquivo com a senha. Se a senha tiver caracteres especiais em URL, aplique codificacao URL; no arquivo .bat o caractere % deve ser duplicado.
+- Abra o Prompt de Comando nessa pasta e execute:
+  py -3 -m pip install -r requirements.txt
+  Isso requer acesso do computador ao repositorio de pacotes Python.
+
+3. ESCOLHER UMA DAS FORMAS DE INICIALIZACAO
+OPCAO A - Banco novo: execute CRIAR_ADMINISTRADOR.bat e informe nome, login e senha nao vazia. Depois siga ao passo 4.
+
+OPCAO B - Aproveitar a versao anterior: com o servidor antigo parado, copie e guarde como backup a pasta data da amostra anterior. Em um PostgreSQL novo, execute IMPORTAR_BANCO_ANTERIOR.bat e informe o caminho completo da COPIA do arquivo intraweb.db. A importacao preserva senhas, acessos, grupos e usuarios. Nao execute CRIAR_ADMINISTRADOR.bat depois se usuarios foram importados. O importador para sem alterar o destino se ja houver usuarios no PostgreSQL; nao substitui banco existente. A importacao de mensagens e anexos nao faz parte desta versao.
+
+4. INICIAR E TESTAR
+- Execute INICIAR_SERVIDOR_REDE.bat e mantenha a janela aberta.
+- No servidor abra http://127.0.0.1:8080.
+- Em outra estacao use http://IP-DO-SERVIDOR:8080. Para descobrir o IP, execute ipconfig no servidor. 127.0.0.1 sempre e o proprio computador.
+- Se nao conectar, teste na estacao: Test-NetConnection IP-DO-SERVIDOR -Port 8080 no PowerShell. Confirme rede, porta e regra de firewall de entrada no servidor restrita a rede de teste.
+
+5. INFORMATICOS
+Entre como administrador > Informativos > Novo informativo. Informe titulo, texto e opcionalmente imagem. Selecione Geral, grupos ou usuarios e marque Publicado. O estado desmarcado e rascunho; editar e desmarcar Publicado retira o informativo do mural. Selecione Geral para todos ou deixe Geral desmarcado para limitar a grupos/usuarios.
+
+6. ACESSOS E AGENTE LOCAL
+Cadastre o acesso em Administracao > Acessos. Marque Geral ou selecione grupos/usuarios. Para sistema web, informe URL HTTP/HTTPS. O favicon e solicitado diretamente pelo navegador ao dominio em /favicon.ico; se indisponivel, sera usada a inicial. Em paginas HTTP visualizadas a partir de HTTPS o navegador pode bloquear o icone misto.
+Para o Auditor, informe localAppId auditor; o campo endereco e apenas referencia. Em cada estacao instale agente-windows\INSTALAR_AGENTE.bat uma vez, no proprio usuario Windows, e ajuste seu aplicativo com EDITAR_APLICATIVOS.bat. Configure o caminho de um .exe, .lnk ou .rdp existente; o atalho de Terminal Server deve ja funcionar nessa estacao. A configuracao e separada por conta Windows e nao e alterada automaticamente pelo servidor. O navegador/Windows pode solicitar confirmacao. O app abre em janela propria.
+
+IMPORTANTE PARA O TESTE
+HTTP apenas em rede interna de testes, sem expor a internet e sem dados/senhas reais. Antes de producao sao necessarios HTTPS confiavel, hospedagem adequada, revisao de autenticacao/permissoes, gestao do agente, armazenamento de imagens, backups e seguranca. O agente de demonstracao nao verifica a origem da pagina que chama o protocolo e nao garante autorizacao no Windows: somente abre os IDs locais configurados e pede confirmacao ao usuario. Favoritos e contadores ficam no PostgreSQL; sessoes ficam em memoria e sao perdidas ao reiniciar o servidor. O favicon depende de disponibilidade e configuracao de cada site. Sem integracao com ERP, os usuarios e grupos sao manuais.
+
+VALIDACAO DESTA ENTREGA
+O frontend foi compilado. Fluxos HTTP de login, perfil de visualizacao, favoritos e contagem foram verificados em teste com adaptador simulado. O PostgreSQL real e Windows nao estavam disponiveis no ambiente de desenvolvimento e precisam ser validados na instalacao local antes de uso real.
+
+ATUALIZACAO: consulte ATUALIZAR_SEM_PERDER_DADOS.txt. Versionamento e pendencias: GITHUB_E_IMPLANTACAO.md.

@@ -1,0 +1,32 @@
+# Credenciais e configuracoes locais
+configuracao-local.bat
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.pfx
+*.p12
+
+# Bancos e copias de dados
+data/
+*.db
+*.sqlite
+*.sqlite3
+*.dump
+*.backup
+*.sql.gz
+
+# Ambientes e caches
+node_modules/
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.log
+.DS_Store
+Thumbs.db
+
+# Ambiente e backups do atualizador local
+github-atualizacao.json
+_backups/

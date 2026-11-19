@@ -1,0 +1,243 @@
+{
+  "access": [
+    {
+      "id": "a0",
+      "name": "Service Desk",
+      "address": "http://servicedesk.moveislinhares.com.br/front/ticket.php",
+      "audience": [
+        "TI"
+      ],
+      "users": [],
+      "category": "Atendimento",
+      "environment": "Produção",
+      "type": "Web",
+      "description": "",
+      "instructions": "",
+      "network": "Não informado",
+      "active": true
+    },
+    {
+      "id": "a1",
+      "name": "Fiserv Extranet",
+      "address": "https://extranet.fiservapp.com/extranet/paginas/login",
+      "audience": [
+        "Geral"
+      ],
+      "users": [],
+      "category": "Financeiro",
+      "environment": "Produção",
+      "type": "Web",
+      "description": "",
+      "instructions": "",
+      "network": "Não informado",
+      "active": true
+    },
+    {
+      "id": "a2",
+      "name": "Monitoramento das lojas",
+      "address": "http://uptimekuma.192.168.0.179.sslip.io/status/lojas",
+      "audience": [
+        "TI"
+      ],
+      "users": [],
+      "category": "Infraestrutura",
+      "environment": "Produção",
+      "type": "Web",
+      "description": "",
+      "instructions": "",
+      "network": "Não informado",
+      "active": true
+    },
+    {
+      "id": "a3",
+      "name": "Carat / SiTef Express",
+      "address": "https://carat.softwareexpress.com.br/vendas/transacao-pendente",
+      "audience": [
+        "Geral"
+      ],
+      "users": [],
+      "category": "Vendas",
+      "environment": "Produção",
+      "type": "Web",
+      "description": "",
+      "instructions": "",
+      "network": "Não informado",
+      "active": true
+    },
+    {
+      "id": "a4",
+      "name": "StartingHub",
+      "address": "https://moveis-linhares.startinghub.com.br/entries?status=0",
+      "audience": [
+        "Geral"
+      ],
+      "users": [],
+      "category": "Gestão",
+      "environment": "Produção",
+      "type": "Web",
+      "description": "",
+      "instructions": "",
+      "network": "Não informado",
+      "active": true
+    },
+    {
+      "id": "a5",
+      "name": "ERP Móveis Linhares",
+      "address": "https://mlerp.moveislinhares.com.br/auth/login",
+      "audience": [
+        "Geral"
+      ],
+      "users": [],
+      "category": "Gestão",
+      "environment": "Produção",
+      "type": "Web",
+      "description": "",
+      "instructions": "",
+      "network": "Não informado",
+      "active": true
+    },
+    {
+      "id": "a6",
+      "name": "Jira — ERP",
+      "address": "https://moveislinhares-team.atlassian.net/jira/software/projects/ERP/boards/1?filter=&groupBy=none",
+      "audience": [
+        "TI"
+      ],
+      "users": [],
+      "category": "Desenvolvimento",
+      "environment": "Produção",
+      "type": "Web",
+      "description": "",
+      "instructions": "",
+      "network": "Não informado",
+      "active": true
+    },
+    {
+      "id": "a7",
+      "name": "PDV Web — homologação",
+      "address": "https://pdv-hml.mlcoolify.moveislinhares.com.br/",
+      "audience": [
+        "TI"
+      ],
+      "users": [],
+      "category": "Vendas",
+      "environment": "Homologação",
+      "type": "Web",
+      "description": "",
+      "instructions": "",
+      "network": "Não informado",
+      "active": true
+    },
+    {
+      "id": "a8",
+      "name": "PDV Web",
+      "address": "https://mlpdv.moveislinhares.com.br/sale/order",
+      "audience": [
+        "Loja"
+      ],
+      "users": [],
+      "category": "Vendas",
+      "environment": "Produção",
+      "type": "Web",
+      "description": "",
+      "instructions": "",
+      "network": "Não informado",
+      "active": true
+    },
+    {
+      "id": "a9",
+      "name": "ClickUp",
+      "address": "https://app.clickup.com/30910644/v/b/li/901326244077",
+      "audience": [
+        "TI"
+      ],
+      "users": [],
+      "category": "Gestão",
+      "environment": "Produção",
+      "type": "Web",
+      "description": "",
+      "instructions": "",
+      "network": "Não informado",
+      "active": true
+    },
+    {
+      "id": "a10",
+      "name": "Acesso remoto — RD Web",
+      "address": "https://192.168.0.221/RDWeb/Pages/en-US/login.aspx?ReturnUrl=/RDWeb/Pages/en-US/Default.aspx/",
+      "audience": [
+        "TI"
+      ],
+      "users": [],
+      "category": "Infraestrutura",
+      "environment": "Produção",
+      "type": "Web",
+      "description": "",
+      "instructions": "",
+      "network": "Não informado",
+      "active": true
+    },
+    {
+      "id": "a11",
+      "name": "BI Móveis Linhares",
+      "address": "https://mlbi.moveislinhares.com.br/login",
+      "audience": [
+        "Geral"
+      ],
+      "users": [],
+      "category": "Gestão",
+      "environment": "Produção",
+      "type": "Web",
+      "description": "",
+      "instructions": "",
+      "network": "Não informado",
+      "active": true
+    },
+    {
+      "id": "a12",
+      "name": "ERP — desenvolvimento",
+      "address": "https://erp.mlcoolify.moveislinhares.com.br/auth/login",
+      "audience": [
+        "TI"
+      ],
+      "users": [],
+      "category": "Desenvolvimento",
+      "environment": "Desenvolvimento",
+      "type": "Web",
+      "description": "",
+      "instructions": "",
+      "network": "Não informado",
+      "active": true
+    },
+    {
+      "id": "exemplo-bloco-notas",
+      "name": "Bloco de Notas — teste local",
+      "address": "%WINDIR%\\System32\\notepad.exe",
+      "audience": [
+        "Geral"
+      ],
+      "users": [],
+      "category": "Teste local",
+      "environment": "Não se aplica",
+      "type": "Programa instalado",
+      "description": "Teste de abertura na própria estação Windows.",
+      "instructions": "Instale o agente no computador onde o navegador está aberto.",
+      "network": "Não necessário",
+      "active": true,
+      "localAppId": "bloco-notas",
+      "installUrl": "",
+      "installInstructions": "Instale o agente local de demonstração conforme o guia."
+    }
+  ],
+  "groups": [
+    {
+      "id": "g1",
+      "name": "TI",
+      "active": true
+    },
+    {
+      "id": "g2",
+      "name": "Loja",
+      "active": true
+    }
+  ]
+}

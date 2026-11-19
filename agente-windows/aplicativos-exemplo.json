@@ -1,0 +1,10 @@
+[
+  {
+    "id": "bloco-notas",
+    "caminho": "%WINDIR%\\System32\\notepad.exe"
+  },
+  {
+    "id": "auditor",
+    "caminho": "%USERPROFILE%\\Desktop\\Auditor.lnk"
+  }
+]
