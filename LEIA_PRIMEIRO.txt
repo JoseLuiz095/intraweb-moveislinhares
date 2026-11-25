@@ -61,3 +61,10 @@ VALIDACAO DESTA ENTREGA
 O frontend foi compilado. Fluxos HTTP de login, perfil de visualizacao, favoritos e contagem foram verificados em teste com adaptador simulado. O PostgreSQL real e Windows nao estavam disponiveis no ambiente de desenvolvimento e precisam ser validados na instalacao local antes de uso real.
 
 ATUALIZACAO: consulte ATUALIZAR_SEM_PERDER_DADOS.txt. Versionamento e pendencias: GITHUB_E_IMPLANTACAO.md.
+
+NOVIDADES DA VERSAO 0.3.0
+No cadastro de usuarios, o administrador seleciona um avatar figurativo. Usuarios antigos continuam com as iniciais ate selecionar outro avatar.
+Em Administracao > Stories, administradores criam stories para grupos/usuarios. Novas publicacoes ficam visiveis por 7 dias. Stories anteriores preservam o prazo original. Para republicar um expirado, use Republicar: um novo registro e criado, mantendo o anterior como historico.
+As publicacoes do mural contam com curtir e comentar, disponiveis apenas a usuarios que podem visualizar o informativo. Cada publicacao ou story aceita uma imagem PNG, JPEG ou WEBP de ate 2 MB. Videos e varias imagens na mesma publicacao nao estao disponiveis.
+Na primeira inicializacao desta versao, o aplicativo cria as tabelas social_likes e social_comments se ainda nao existirem. O usuario PostgreSQL configurado precisa ter permissao de criacao de tabelas no esquema usado. Faca backup antes de atualizar.
+Os testes automaticos usam dados simulados; valide tambem PostgreSQL e Windows no ambiente de teste. Nao ha integracao com ERP nem foi concluida a preparacao para producao.

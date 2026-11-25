@@ -1,0 +1,48 @@
+CONECTA v0.3.13 - ATUALIZACAO LOCAL
+
+AJUSTES DESTA VERSAO
+- Destaque para stories nao vistos e progresso segmentado durante a exibicao.
+- Stories vistos sao lembrados por usuario neste navegador; nao sincronizam
+  entre computadores ou celulares. Limpar os dados do navegador reinicia.
+- Animacoes discretas em stories, favoritos e reacoes; suporte a movimento reduzido.
+- Indicadores de carregamento e mensagem de erro com opcao de tentar novamente.
+- Calendario distingue compromissos privados, comunicacoes e eventos/feriados.
+- Atualizacao a partir da versao 0.3.12 nao exige alteracao no banco.
+
+AJUSTES ANTERIORES
+- No celular, toque na esquerda ou na direita do story para voltar ou avancar.
+- Mantenha o dedo sobre o story para pausar; solte para continuar.
+- Deslize para os lados para trocar; rolamento vertical nao troca o story.
+- Ao avancar alem do ultimo story, o visualizador fecha.
+- Atualizacao a partir da versao 0.3.11 nao exige alteracao no banco.
+
+AJUSTES DA VERSAO ANTERIOR
+- Menu recolhivel em telas pequenas, com navegacao adaptada ao toque.
+- Melhorias de espacamento, legibilidade, foco e resposta visual em cartoes,
+  mural, calendario, tabelas e formularios.
+- Dialogos com navegacao por teclado, tecla Esc e retorno do foco; animacoes
+  respeitam a preferencia do dispositivo por movimento reduzido.
+- Atualizacao a partir da versao 0.3.10 nao exige alteracao no banco.
+
+FUNCIONALIDADES MANTIDAS
+- Inicio voltou a exibir Meus acessos e Novidades; o menu Atalhos foi removido.
+- Com o filtro de acessos em branco, Mais acessados aparecem apenas na secao
+  superior; os demais aparecem na lista inferior. Ao escolher Todos, eles tambem
+  aparecem na lista inferior. Os favoritos seguem fora de Mais acessados.
+- Clique num story ou comunicacao em Novidades para visualizar no Mural.
+- O seletor de periodo fica acima dos stories e posts e filtra os dois por data
+  de publicacao. Padrao: ultimas 24 horas; ha 48 horas, 7 dias e Todos.
+- Stories continuam sujeitos ao prazo de validade. Posts antigos usam a data
+  de criacao se nao possuirem data de publicacao armazenada.
+- Ao abrir uma comunicacao da pagina inicial que esteja fora do periodo, o
+  Mural muda para Todos para poder mostrar a publicacao escolhida.
+
+ATUALIZACAO
+1. Faca backup do PostgreSQL e feche a janela do servidor Conecta.
+2. Extraia TODO o ZIP em uma pasta nova, diferente da instalacao atual.
+3. Execute APLICAR_ATUALIZACAO.bat e informe a pasta em uso.
+4. Aguarde o inicio e pressione Ctrl+F5 no navegador.
+O atualizador preserva configuracao local e banco e faz backup dos arquivos,
+mas nao do banco. Nao publica alteracoes no GitHub.
+Se atualizar de versao anterior a 0.3.6, pode ser preciso CREATE no schema
+para a tabela personal_events; anterior a 0.3.3, ALTER em social_likes.

@@ -7,7 +7,7 @@ ATUALIZAR AGORA - UMA VEZ PELO ZIP
 4. Quando perguntar, informe ou selecione a pasta onde voce realmente executava a intraweb antes. O atualizador procura C:\IntrawebSocial e C:\IntrawebSocial_Atualizado; se houver ambas, escolha o numero correspondente a pasta usada. Nao escolha a pasta do pacote novo.
 5. A atualizacao faz backup dos arquivos substituidos em _backups, preserva configuracao-local.bat e nao executa criacao de administrador, importacao ou alteracao deliberada do banco PostgreSQL. Nao substitui o agente instalado nem altera o JSON de configuracao do agente. Ele inicia o aplicativo automaticamente quando a porta esta livre.
 6. Se aparecer erro dizendo que a porta esta em uso, feche a janela do servidor anterior e execute novamente. Nao feche outros servicos indiscriminadamente.
-7. Se a versao for confirmada, o navegador sera aberto. Na faixa superior da tela deve aparecer v0.2.1. Se houver tela antiga, pressione Ctrl+F5. Para conferir o backend, abra http://127.0.0.1:8080/api/version, usando outra porta se configurada.
+7. Se a versao for confirmada, o navegador sera aberto. Na faixa superior da tela deve aparecer v0.3.0. Se houver tela antiga, pressione Ctrl+F5. Para conferir o backend, abra http://127.0.0.1:8080/api/version, usando outra porta se configurada.
 8. Se nao iniciar, confira a nova janela preta. Envie somente a mensagem de erro, nunca a senha nem configuracao-local.bat.
 
 O Python 3 e a dependencia psycopg devem estar instalados, como na versao que ja funcionava. Nao ha necessidade de Node.js no computador de teste, pois o frontend esta compilado.
