@@ -25,3 +25,10 @@ test('tipos de itens no mesmo dia são diferenciados e não duplicados',async()=
  const result=eventKindsByDate([{eventDate:'2026-11-25',personal:true,calendarOnly:true},{eventDate:'2026-11-25',calendarOnly:true},{eventDate:'2026-11-25'},{eventDate:'2026-11-25'}]);
  assert.deepEqual(result.get('2026-11-25'),['personal','event','post']);
 });
+
+
+test('calendário identifica criação própria por id, sem presumir autor de registros antigos',async()=>{
+ const {eventKindsByDate}=await import('../src/calendar.js');
+ const grouped=eventKindsByDate([{eventDate:'2026-11-26',calendarOnly:true,createdBy:'u1'},{eventDate:'2026-11-27',calendarOnly:true},{eventDate:'2026-11-28',ownerId:'u2',calendarOnly:true}], 'u1');
+ assert.deepEqual(grouped.get('2026-11-26'),['event','own']);assert.deepEqual(grouped.get('2026-11-27'),['event']);assert.deepEqual(grouped.get('2026-11-28'),['event']);
+});

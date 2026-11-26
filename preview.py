@@ -14,6 +14,7 @@ from urllib.parse import urlparse
 
 import personal_events
 import tasks
+import polls
 
 ROOT=Path(__file__).resolve().parent
 DIST=(ROOT/'dist').resolve()
@@ -70,7 +71,7 @@ class DemoState:
   for i,title in enumerate(('Momento da equipe','Aviso rápido'),start=2):
    stories.append({'id':'story-demo-%02d'%i,'title':title,'body':'Story ilustrativo da prévia.','author':'Comunicação interna','category':'Novidades','image':'','audience':['Geral'],'users':[],'published':True,'active':True,'publishedAt':ts,'createdAt':ts,'expiresAt':end})
   events=[{'id':'evento-demo','title':'Reunião de exemplo','eventDate':today,'time':'09:00','body':'Um evento fictício.','category':'Evento','location':'','audience':['Geral'],'users':[],'active':True,'recurrence':{'unit':'none','interval':1}}]
-  self.records={'users':users,'groups':groups,'access':access,'posts':posts,'stories':stories,'events':events,'task_lists':[]};self.db=MemoryDB(self)
+  self.records={'users':users,'groups':groups,'access':access,'posts':posts,'stories':stories,'events':events,'task_lists':[],'polls':[],'poll_votes':[]};self.db=MemoryDB(self)
   sample={'id':'lista-demo','title':'Abertura da loja','body':'Lista ilustrativa','eventDate':today,'time':'','group':'Loja Exemplo','audienceMode':'group','users':[],'statusMode':'individual','recurrence':{'unit':'none','interval':1},'items':[{'id':'demo-item-1','title':'Conferir abertura','role':'Gerente','users':[]},{'id':'demo-item-2','title':'Organizar o caixa','role':'Caixa','users':[]}],'active':True,'personal':False}
   self.put('task_lists',tasks.normalize(self.user,sample,groups,users))
  def put(self,kind,item):
@@ -80,7 +81,7 @@ class DemoState:
   return {'preview':True,'user':u,'access':[x for x in r['access'] if x.get('active',True)],'feed':list(reversed(feed)),
    'stories':[x for x in reversed(r['stories']) if x.get('active',True) and x.get('published') and datetime.fromisoformat(x['expiresAt'])>datetime.now(timezone.utc)],
    'events':[x for x in r['events'] if x.get('active',True)],'personalEvents':personal_events.list_personal(self.db,u['id']),
-   'taskLists':tasks.select_lists(self.db,u,r['groups'],r['task_lists']),'taskManagement':tasks.management(u,r['groups'],r['users'],r['task_lists']),
+   'polls':polls.project(r['polls'],r['poll_votes'],u,r['groups']),'taskLists':tasks.select_lists(self.db,u,r['groups'],r['task_lists']),'taskManagement':tasks.management(u,r['groups'],r['users'],r['task_lists']),
    'activity':self.activity,'interactions':self.interactions,'admin':{k:r[k] for k in ('access','posts','stories','events','groups','users')}}
 
 class Handler(BaseHTTPRequestHandler):
@@ -115,6 +116,13 @@ class Handler(BaseHTTPRequestHandler):
   except (ValueError,TypeError,KeyError,json.JSONDecodeError) as e:return self.send_json(400,{'error':str(e) or 'Dados inválidos.'})
  def mutate(self,path,payload):
   s=self.state;r=s.records;u=s.user;db=s.db
+  if path=='/api/polls':
+   item=polls.create(payload.get('item'),u,r['groups'])
+   if any(x['id']==item['id'] for x in r['polls']):raise tasks.Conflict('Enquete já cadastrada.')
+   s.put('polls',item);return {'ok':True}
+  if path=='/api/poll-vote':
+   poll=next((x for x in r['polls'] if x['id']==payload.get('id')),None)
+   item=polls.vote(poll,u,r['groups'],payload.get('optionId'));s.put('poll_votes',item);return {'ok':True}
   if path=='/api/task-lists':return {'ok':True,'item':tasks.save(db,u,payload.get('item'),r['groups'],r['users'],lambda x:x)}
   if path=='/api/task-progress':
    tasks.progress(db,u,r['groups'],payload.get('listId'),payload.get('itemId'),payload.get('date'),payload.get('done'));return {'ok':True}
@@ -159,12 +167,13 @@ class Handler(BaseHTTPRequestHandler):
    item=item.copy();old=next((x for x in r[kind] if x['id']==item['id']),None)
    if kind=='groups':tasks.valid_managers(item,r['users'])
    if kind=='events':
+    item['createdBy']=(old or {}).get('createdBy') if old else u['id']
     tasks.text(item.get('title'),200,True);tasks.day(item.get('eventDate'));item['time']=tasks.normalize_time(item.get('time',old.get('time','') if old else ''));item['recurrence']=tasks.normalize_recurrence(item.get('recurrence',old.get('recurrence') if old else None))
     if item.get('category') not in ('Evento','Feriado','Contabilidade','Aviso','Promoções'):raise ValueError('Tipo de evento inválido.')
     if not isinstance(item.get('audience'),list) or not isinstance(item.get('users'),list) or not (item['audience'] or item['users']):raise ValueError('Selecione o público.')
    if kind in ('posts','stories'):
     tasks.text(item.get('title'),200,True);now=datetime.now(timezone.utc)
-    item.update(author=(old or {}).get('author',u['name']),createdAt=(old or {}).get('createdAt',now.isoformat()),active=True)
+    item.update(createdBy=(old or {}).get('createdBy') if old else u['id'],author=(old or {}).get('author',u['name']),createdAt=(old or {}).get('createdAt',now.isoformat()),active=True)
     if item.get('published'):
      item['publishedAt']=(old or {}).get('publishedAt') or now.isoformat()
      if kind=='stories':item['expiresAt']=(old or {}).get('expiresAt') or (now+timedelta(days=7)).isoformat()

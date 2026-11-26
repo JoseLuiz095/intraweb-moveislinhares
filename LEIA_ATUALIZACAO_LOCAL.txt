@@ -1,6 +1,16 @@
-CONECTA v0.3.18 - ATUALIZACAO LOCAL
+CONECTA v0.3.19 - ATUALIZACAO LOCAL
 
 AJUSTES DESTA VERSAO
+- Retirado filtro Todos; mais acessados se ajustam em linhas, sem rolagem lateral.
+- Calendario diferencia em azul itens identificados como criados pelo usuario.
+  Itens antigos sem identificacao nao sao associados por nome.
+- Enquetes: administradores e gestores com estrela criam para seus grupos.
+  Integrantes visualizam resultados e podem escolher/alterar uma resposta.
+- A criacao de compromissos privados e sua visualizacao foram removidas da tela.
+  Dados anteriores permanecem no banco, sem conversao ou exclusao automatica.
+- Enquetes usam a tabela records existente; nao ha DDL adicional nesta versao.
+
+AJUSTES ANTERIORES
 - O filtro inicial de acessos mostra Mais acessados em vez de ficar vazio.
 - Demais acessos aparece quando houver resultados, tambem nos outros filtros.
 - A opcao Todos continua mostrando os acessos completos, inclusive repetidos.

@@ -54,6 +54,13 @@ class PreviewTest(unittest.TestCase):
   activity=self.get('/api/data')['activity']['acesso-demo'];self.assertEqual(activity['opens'],6);self.assertTrue(activity['lastOpened'])
   self.assertEqual(self.post('/api/favorite',{'id':'acesso-demo','favorite':True})[0],200)
   self.assertEqual(self.get('/api/data')['activity']['acesso-demo']['opens'],6)
+ def test_poll_can_be_created_and_vote_changed(self):
+  item={'id':'poll-test','question':'Qual opção?','group':'Loja Exemplo','options':['Um','Dois']}
+  self.assertEqual(self.post('/api/polls',{'item':item})[0],200)
+  self.assertEqual(self.post('/api/poll-vote',{'id':'poll-test','optionId':'0'})[0],200)
+  self.assertEqual(self.post('/api/poll-vote',{'id':'poll-test','optionId':'1'})[0],200)
+  poll=next(p for p in self.get('/api/data')['polls'] if p['id']=='poll-test')
+  self.assertEqual(poll['total'],1);self.assertEqual(poll['myVote'],'1');self.assertEqual(poll['counts'],{'0':0,'1':1})
  def test_new_instance_resets_state(self):
   self.post('/api/favorite',{'id':'acesso-demo','favorite':True})
   other=Server(('127.0.0.1',0))

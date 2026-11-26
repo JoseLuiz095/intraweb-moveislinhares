@@ -153,6 +153,7 @@ def save(c,user,item,groups,users,jsonb):
   if 'recurrence' not in item:item['recurrence']=old.get('recurrence')
   if 'time' not in item:item['time']=old.get('time','')
  new=normalize(user,item,groups,users)
+ new['createdBy']=old.get('createdBy') if old else user['id']
  if old:
   structural=('eventDate','statusMode','group','users')
   before=[(i['id'],i.get('users',[])) for i in old['items']];after=[(i['id'],i.get('users',[])) for i in new['items']]

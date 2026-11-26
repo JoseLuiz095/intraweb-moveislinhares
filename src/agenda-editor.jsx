@@ -25,8 +25,8 @@ export function agendaPayload(kind,v,item,user){const base={title:v.title.trim()
 }
 
 /* taskManagement e adminData são dados já autorizados pelo servidor. */
-export default function AgendaEditor({initialKind='personal',item=null,canEvents=false,taskManagement=null,adminData=null,user,onSave,onClose,onDeletePersonal}){
- const [kind,setKind]=useState(()=>['personal','event','task'].includes(initialKind)?initialKind:'personal');
+export default function AgendaEditor({initialKind='personal',item=null,canEvents=false,taskManagement=null,adminData=null,user,onSave,onClose,onDeletePersonal,onCreatePoll}){
+ const [kind,setKind]=useState(()=>initialKind==='personal'&&!item?.id?'task':['personal','event','task'].includes(initialKind)?initialKind:'task');
  const [v,setV]=useState(()=>prepareAgenda(item,initialKind,user));
  const [error,setError]=useState(''),[saving,setSaving]=useState(false);
  const modal=useRef(null),closeRef=useRef(onClose),savingRef=useRef(saving);
@@ -63,7 +63,7 @@ export default function AgendaEditor({initialKind='personal',item=null,canEvents
  return <div className="overlay agenda-editor-overlay" onClick={()=>{if(!saving)onClose()}}><form ref={modal} className="modal agenda-editor" role="dialog" aria-modal="true" aria-labelledby="agenda-editor-heading" onClick={e=>e.stopPropagation()} onSubmit={submit}>
   <button type="button" className="close" onClick={onClose} disabled={saving} aria-label="Fechar">×</button><span className="eyebrow">CALENDÁRIO</span><h2 id="agenda-editor-heading">{item?.id?'Editar agendamento':'Novo agendamento'}</h2>
   <p className="agenda-subtitle">Escolha o que deseja organizar e quando deve acontecer.</p>
-  <fieldset className="agenda-kinds"><legend>Tipo</legend><label><input type="radio" name="agenda-kind" checked={kind==='personal'} disabled={!!item?.id&&initialKind!=='personal'} onChange={()=>changeKind('personal')}/> Compromisso privado</label>{canEvents&&<label><input type="radio" name="agenda-kind" checked={kind==='event'} disabled={!!item?.id&&initialKind!=='event'} onChange={()=>changeKind('event')}/> Evento</label>}<label><input type="radio" name="agenda-kind" checked={kind==='task'} disabled={!!item?.id&&initialKind!=='task'} onChange={()=>changeKind('task')}/> Tarefa</label></fieldset>
+  <fieldset className="agenda-kinds"><legend>Tipo</legend>{item?.id&&initialKind==='personal'&&<label><input type="radio" name="agenda-kind" checked={kind==='personal'} onChange={()=>changeKind('personal')}/> Compromisso privado</label>}{canEvents&&<label><input type="radio" name="agenda-kind" checked={kind==='event'} disabled={!!item?.id&&initialKind!=='event'} onChange={()=>changeKind('event')}/> Evento</label>}<label><input type="radio" name="agenda-kind" checked={kind==='task'} disabled={!!item?.id&&initialKind!=='task'} onChange={()=>changeKind('task')}/> Tarefa</label>{!item?.id&&onCreatePoll&&<button type="button" className="poll-create" onClick={onCreatePoll}>＋ Enquete</button>}</fieldset>
   <div className="agenda-grid"><label className="agenda-full">Título *<input required autoComplete="off" maxLength={200} value={v.title} onChange={e=>update('title',e.target.value)} placeholder={kind==='task'?'Ex.: Conferir abertura da loja':'Digite um título'}/></label>
   <label>Data *<input required type="date" value={v.eventDate} onChange={e=>update('eventDate',e.target.value)}/></label><label>Horário <span className="agenda-optional">Opcional</span><input type="time" value={v.time} onChange={e=>update('time',e.target.value)}/></label>
   <label className="agenda-full">Repetição<select value={v.repeatPreset} onChange={e=>choosePreset(e.target.value)}><option value="none">Não se repete</option><option value="daily">Diariamente</option><option value="weekly">Semanalmente</option><option value="monthly">Mensalmente</option><option value="yearly">Anualmente</option><option value="custom">Personalizar</option></select></label>

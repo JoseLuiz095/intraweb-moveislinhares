@@ -98,3 +98,12 @@ sem limite de repeticoes. O numero nao e uma quantidade de ocorrencias.
 Tarefas pessoais podem ser criadas por qualquer usuario. Gestores mantem
 o compartilhamento limitado aos seus grupos. Use o botao flutuante para
 concluir e editar tarefas ou gerenciar as que estao encerradas.
+
+MURAL E CALENDARIO (v0.3.19)
+Gestores indicados pela estrela no grupo e administradores podem criar enquetes
+para um grupo; os integrantes podem escolher uma resposta, alterar o voto e ver
+os totais. A enquete fica no mural e os votos sao salvos na tabela records.
+A cor azul no calendario identifica criacoes do usuario pelo ID. Registros
+antigos sem autor identificado nao sao associados por nome. A criacao e a
+visualizacao de compromissos privados foram removidas da interface; registros
+antigos permanecem no banco sem exclusao ou conversao automatica.

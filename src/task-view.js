@@ -17,7 +17,7 @@ export function taskCalendarEvents(lists,year,month){
   for(const list of taskViewsForDate(lists,key)){
    const status=list.completed?'Lista concluída':'Lista pendente';
    const names=list.items.map(item=>`${item.done?'✓':item.assignedElsewhere&&list.statusMode==='individual'?'—':'○'} ${item.title}${item.role?' · '+item.role:''}${item.assignedElsewhere?' · atribuída a outra pessoa':''}`).join('\n');
-   events.push({id:`task-${list.id}-${key}`,eventDate:key,title:list.title,category:'Tarefa',calendarOnly:true,task:true,completed:list.completed,body:[status,list.description,names].filter(Boolean).join('\n')});
+   events.push({id:`task-${list.id}-${key}`,eventDate:key,title:list.title,category:'Tarefa',calendarOnly:true,task:true,createdBy:list.createdBy,ownerId:list.ownerId,completed:list.completed,body:[status,list.description,names].filter(Boolean).join('\n')});
   }
  }
  return events;

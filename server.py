@@ -7,6 +7,7 @@ from threading import Lock
 from datetime import datetime, timezone, timedelta
 import personal_events
 import tasks
+import polls
 try:
  import psycopg
  from psycopg.types.json import Jsonb
@@ -97,7 +98,7 @@ class H(BaseHTTPRequestHandler):
    with conn() as c:
     groups=load(c,'groups');access=load(c,'access');posts=load(c,'posts');stories=load(c,'stories');events=load(c,'events');users=load(c,'users');activity=c.execute('select access_id,opens,favorite,last_opened from access_activity where user_id=%s',(u['id'],)).fetchall();personal=personal_events.list_personal(c,u['id'])
    with conn() as c:
-    task_records=load(c,'task_lists');task_lists=tasks.select_lists(c,u,groups,task_records);task_management=tasks.management(u,groups,users,task_records)
+    task_records=load(c,'task_lists');task_lists=tasks.select_lists(c,u,groups,task_records);task_management=tasks.management(u,groups,users,task_records);poll_items=polls.project(load(c,'polls'),load(c,'poll_votes'),u,groups)
    allowed=[a for a in access if visible(a,u,groups)]
    feed=[p for p in posts if visible(p,u,groups) and p.get('published')]
    active_stories=[p for p in stories if story_live(p) and visible(p,u,groups)]
@@ -118,7 +119,7 @@ class H(BaseHTTPRequestHandler):
    management=None
    if admin or permissions:
     management={'access':access if admin else [],'posts':posts if can_manage(u,'posts') else [],'stories':stories if can_manage(u,'stories') else [],'events':events if can_manage(u,'events') else [],'groups':groups if admin else [{k:g.get(k) for k in ('id','name','active')} for g in groups],'users':[clean(x) for x in users] if admin else [{k:x.get(k) for k in ('id','name','active')} for x in users]}
-   return self.send(200,{'user':clean(u),'access':allowed,'feed':sorted(feed,key=lambda x:x.get('publishedAt') or x.get('createdAt') or '',reverse=True),'stories':sorted(active_stories,key=lambda x:x.get('publishedAt',''),reverse=True),'events':[e for e in events if visible(e,u,groups)],'personalEvents':personal,'taskLists':task_lists,'taskManagement':task_management,'interactions':interactions,'activity':{x[0]:{'opens':x[1],'favorite':x[2],'lastOpened':x[3].isoformat() if x[3] else None} for x in activity},'admin':management})
+   return self.send(200,{'user':clean(u),'access':allowed,'feed':sorted(feed,key=lambda x:x.get('publishedAt') or x.get('createdAt') or '',reverse=True),'stories':sorted(active_stories,key=lambda x:x.get('publishedAt',''),reverse=True),'events':[e for e in events if visible(e,u,groups)],'personalEvents':personal,'taskLists':task_lists,'taskManagement':task_management,'polls':poll_items,'interactions':interactions,'activity':{x[0]:{'opens':x[1],'favorite':x[2],'lastOpened':x[3].isoformat() if x[3] else None} for x in activity},'admin':management})
   p=(ROOT/'dist'/path.lstrip('/')).resolve();dist=(ROOT/'dist').resolve()
   if path=='/':p=dist/'index.html'
   if not p.is_relative_to(dist) or not p.is_file():return self.send(404,{'error':'Não encontrado.'})
@@ -176,6 +177,25 @@ class H(BaseHTTPRequestHandler):
   if path=='/api/personal-events-delete':
    with conn() as c: deleted=personal_events.delete_personal(c,u['id'],o.get('id'))
    return self.send(200,{'ok':True}) if deleted else self.send(404,{'error':'Compromisso não encontrado.'})
+  if path in ('/api/polls','/api/poll-vote'):
+   with conn() as c:
+    groups=load(c,'groups')
+    if path=='/api/polls':
+     if not polls.can_create(u,groups):return self.send(403,{'error':'Sem permissão para criar enquetes.'})
+     try:item=polls.create(o.get('item'),u,groups)
+     except tasks.Forbidden as e:return self.send(403,{'error':str(e)})
+     c.execute('select pg_advisory_xact_lock(hashtextextended(%s,0))',(item['id'],))
+     if any(x['id']==item['id'] for x in load(c,'polls')):return self.send(409,{'error':'Enquete já cadastrada.'})
+     put(c,'polls',item)
+    else:
+     ident=o.get('id');option=o.get('optionId')
+     if not tasks.valid_id(ident) or not isinstance(option,str):raise ValueError()
+     c.execute('select pg_advisory_xact_lock(hashtextextended(%s,0))',(polls.vote_id(ident,u['id']),))
+     poll=next((x for x in load(c,'polls') if x['id']==ident),None)
+     try:record=polls.vote(poll,u,groups,option)
+     except tasks.NotFound as e:return self.send(404,{'error':str(e)})
+     put(c,'poll_votes',record)
+   return self.send(200,{'ok':True})
   if path in ('/api/post-like','/api/post-reaction','/api/post-comment'):
    postid=o.get('id')
    if not isinstance(postid,str):raise ValueError()
@@ -214,7 +234,7 @@ class H(BaseHTTPRequestHandler):
     if not old:return self.send(404,{'error':'Story não encontrado.'})
     if not story_expired(old):return self.send(409,{'error':'Somente stories expirados podem ser republicados.'})
     now=datetime.now(timezone.utc)
-    new={**old,'id':secrets.token_hex(16),'sourceStoryId':old['id'],'createdAt':now.isoformat(),'author':u['name'],'published':True,'active':True,'publishedAt':now.isoformat(),'expiresAt':(now+timedelta(days=7)).isoformat()}
+    new={**old,'id':secrets.token_hex(16),'sourceStoryId':old['id'],'createdAt':now.isoformat(),'author':u['name'],'createdBy':u['id'],'published':True,'active':True,'publishedAt':now.isoformat(),'expiresAt':(now+timedelta(days=7)).isoformat()}
     put(c,'stories',new)
    return self.send(200,{'ok':True,'id':new['id']})
   if path not in ('/api/access','/api/groups','/api/users','/api/posts','/api/stories','/api/events'):return self.send(404,{'error':'Não encontrado.'})
@@ -242,6 +262,7 @@ class H(BaseHTTPRequestHandler):
     try:tasks.valid_managers(v,load(c,'users'))
     except (ValueError,TypeError,KeyError) as e:return self.send(400,{'error':str(e) or 'Gestores inválidos.'})
    if k=='events':
+    v['createdBy']=old.get('createdBy') if old else u['id']
     v['recurrence']=tasks.normalize_recurrence(v.get('recurrence',old.get('recurrence') if old else None))
     v['time']=tasks.normalize_time(v.get('time',old.get('time','') if old else ''))
     if not isinstance(v.get('title'),str) or not v['title'].strip() or len(v['title'])>200:raise ValueError()
@@ -277,7 +298,7 @@ class H(BaseHTTPRequestHandler):
       if len(raw)>2*1024*1024:return self.send(400,{'error':'Imagem deve ter até 2 MB.'})
       if not (raw.startswith(b'\x89PNG\r\n\x1a\n') or raw.startswith(b'\xff\xd8\xff') or (raw[:4]==b'RIFF' and raw[8:12]==b'WEBP')):raise ValueError()
      now=datetime.now(timezone.utc)
-     v['createdAt']=old.get('createdAt') if old else now.isoformat();v['author']=old.get('author') if old else u['name'];v['active']=True
+     v['createdBy']=old.get('createdBy') if old else u['id'];v['createdAt']=old.get('createdAt') if old else now.isoformat();v['author']=old.get('author') if old else u['name'];v['active']=True
      if k=='posts':
       if v.get('published'):
        v['publishedAt']=(old.get('publishedAt') or old.get('createdAt') or now.isoformat()) if old and old.get('published') else now.isoformat()

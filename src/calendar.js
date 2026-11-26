@@ -3,13 +3,14 @@ export function calendarCells(year,month){const first=new Date(year,month,1).get
 export function monthKey(year,month){return `${year}-${String(month+1).padStart(2,'0')}`}
 export function monthEvents(posts,year,month){const prefix=monthKey(year,month)+'-';return posts.filter(p=>typeof p.eventDate==='string'&&p.eventDate.startsWith(prefix)).sort((a,b)=>a.eventDate.localeCompare(b.eventDate)||String(a.title).localeCompare(String(b.title),'pt-BR'))}
 // Um mesmo dia pode conter os três tipos de itens.
-export function eventKindsByDate(events){
+export function eventKindsByDate(events,userId){
  const result=new Map();
  for(const item of events){
   if(!item.eventDate)continue;
   const kind=item.personal?'personal':item.calendarOnly?'event':'post';
   const kinds=result.get(item.eventDate)||[];
   if(!kinds.includes(kind))kinds.push(kind);
+  if(userId&&(item.createdBy===userId||item.ownerId===userId)&&!kinds.includes('own'))kinds.push('own');
   result.set(item.eventDate,kinds);
  }
  return result;
