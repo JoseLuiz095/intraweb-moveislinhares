@@ -3,3 +3,4 @@
 .home-tasks,.mural-task-column{margin-bottom:18px}.admin-create-actions{display:flex;gap:8px;flex-wrap:wrap}.task-admin{margin-top:26px}.task-admin .section-head{margin-bottom:10px}
 .calendar-detail p{white-space:pre-line}
 .calendar-event.is-complete .agenda-date{background:#f0f1f0;color:#777}.calendar-event.is-complete .calendar-event-copy strong{text-decoration:line-through;color:#777}.calendar-event.is-complete .calendar-event-copy small{color:#888}
+.task-edit{border:0;background:transparent;padding:4px 0;color:#a2091f;font-size:10px;text-decoration:underline}

@@ -16,7 +16,7 @@ class DB:
   if sql.startswith('insert'):
    owner,ident,record=args;self.items[(owner,ident)]=record;return Cursor([])
   if sql.startswith('select'):
-   return Cursor([(record,) for (owner,_),record in self.items.items() if owner==args[0]])
+   return Cursor([(record,) for (owner,ident),record in self.items.items() if owner==args[0] and (len(args)<2 or ident==args[1])])
   if sql.startswith('update'):
    record,owner,ident=args
    if (owner,ident) not in self.items:return Cursor([])
@@ -38,6 +38,13 @@ class TestPersonalEvents(unittest.TestCase):
   self.assertEqual(save_personal(self.db,'usuario',dict(item,title='Atualizado'),lambda x:x)['title'],'Atualizado')
   self.assertTrue(delete_personal(self.db,'usuario',item['id']))
   self.assertEqual(list_personal(self.db,'usuario'),[])
+ def test_recurrence_and_legacy_edit_preserves_series(self):
+  saved=save_personal(self.db,'usuario',{**self.event,'recurrence':{'unit':'months','interval':2}},lambda x:x)
+  self.assertEqual(saved['recurrence'],{'unit':'months','interval':2})
+  edited=save_personal(self.db,'usuario',{k:v for k,v in saved.items() if k!='recurrence'},lambda x:x)
+  self.assertEqual(edited['recurrence'],saved['recurrence'])
+  for rec in ({'unit':'months','interval':0},{'unit':'months','interval':True},{'unit':'bad','interval':1}):
+   with self.assertRaises(ValueError):save_personal(self.db,'usuario',{**self.event,'recurrence':rec},lambda x:x)
  def test_validation_and_no_user_injection(self):
   for update in ({'eventDate':'2026-02-30'},{'time':'25:00'},{'title':'  '},{'body':'x'*3001}):
    with self.assertRaises(ValueError): save_personal(self.db,'usuario',{**self.event,**update},lambda x:x)

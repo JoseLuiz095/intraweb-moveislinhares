@@ -7,7 +7,7 @@ class PersonalDB(DB):
  def __init__(self): super().__init__();self.personals={}
  def execute(self, sql, args=()):
   if sql.startswith('select data from personal_events'):
-   return Cursor([(v,) for (owner,_),v in self.personals.items() if owner==args[0]])
+   return Cursor([(v,) for (owner,ident),v in self.personals.items() if owner==args[0] and (len(args)<2 or ident==args[1])])
   if sql.startswith('insert into personal_events'):
    owner,ident,record=args;self.personals[(owner,ident)]=record;return Cursor([])
   if sql.startswith('update personal_events'):
@@ -38,5 +38,12 @@ class TestPersonalHTTP(unittest.TestCase):
   self.assertEqual(self.req('POST','/api/personal-events',self.user,{'item':dict(saved,title='atualizado')})[0],200)
   self.assertEqual(self.req('POST','/api/personal-events-delete',self.user,{'id':saved['id']})[0],200)
   self.assertEqual(self.req('GET','/api/data',self.user)[1]['personalEvents'],[])
+
+ def test_recurring_personal_events_remain_private_and_editable(self):
+  item={'title':'Rotina particular','eventDate':'2026-12-01','time':'08:30','body':'Privado','recurrence':{'unit':'days','interval':2}}
+  status,response=self.req('POST','/api/personal-events',self.user,{'item':item});self.assertEqual(status,200);saved=response['item'];self.assertEqual(saved['recurrence'],item['recurrence'])
+  self.assertEqual(self.req('GET','/api/data',self.admin)[1]['personalEvents'],[])
+  self.assertEqual(self.req('POST','/api/personal-events',self.admin,{'item':saved})[0],404)
+  legacy={k:v for k,v in saved.items() if k!='recurrence'};status,response=self.req('POST','/api/personal-events',self.user,{'item':legacy});self.assertEqual(status,200);self.assertEqual(response['item']['recurrence'],item['recurrence'])
 
 if __name__=='__main__': unittest.main()

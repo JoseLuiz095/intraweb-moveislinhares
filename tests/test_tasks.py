@@ -46,6 +46,12 @@ class TasksTest(unittest.TestCase):
   return out[0]
  def save(self,user=None,item=None):return self.request('POST','/api/task-lists',user or self.manager,{'item':item or self.x})
  def mark(self,user,item_id,done=True,date_str='2026-11-26'):return self.request('POST','/api/task-progress',user,{'listId':'list1','itemId':item_id,'date':date_str,'done':done})
+ def test_access_activity_includes_last_opened_for_ranking(self):
+  from datetime import datetime,timezone
+  original=self.db.execute;instant=datetime(2026,11,26,12,0,tzinfo=timezone.utc)
+  self.db.execute=lambda sql,args=():Cursor([('access1',6,False,instant)]) if sql.startswith('select access_id') else original(sql,args)
+  data=self.request('GET','/api/data',self.admin)[1]
+  self.assertEqual(data['activity']['access1'],{'opens':6,'favorite':False,'lastOpened':instant.isoformat()})
  def test_scope_and_group_managers(self):
   self.assertEqual(self.save()[0],200);self.assertEqual(self.save(self.other,dict(self.x,id='outra'))[0],403)
   invalid=dict(self.x,id='cross',users=['other']);self.assertEqual(self.save(self.manager,invalid)[0],403)
@@ -78,8 +84,41 @@ class TasksTest(unittest.TestCase):
   self.assertEqual(self.save(self.admin,admin_list)[0],200)
   data=self.request('GET','/api/data',self.manager)[1]['taskManagement']
   self.assertEqual([x['id'] for x in data['lists']],['list1']);self.assertEqual([x['name'] for x in data['groups']],['Loja A'])
-  self.assertNotIn('other',[x['id'] for x in data['users']]);self.assertEqual(next(x for x in data['users'] if x['id']=='a')['groups'],['Loja A']);self.assertIsNone(self.request('GET','/api/data',self.a)[1]['taskManagement'])
+  self.assertNotIn('other',[x['id'] for x in data['users']]);self.assertEqual(next(x for x in data['users'] if x['id']=='a')['groups'],['Loja A']);self.assertFalse(self.request('GET','/api/data',self.a)[1]['taskManagement']['canManageGroups'])
   self.assertEqual(len(self.request('GET','/api/data',self.admin)[1]['taskManagement']['lists']),2)
+ def test_personal_list_owner_cannot_be_forged_and_is_isolated(self):
+  private={**self.x,'id':'mine','personal':True,'group':'','audienceMode':'users','users':['a'],'statusMode':'individual','ownerId':'b','items':[{'id':'first','title':'Minha tarefa','role':'','users':[]}]}
+  status,result=self.save(self.a,private);self.assertEqual(status,200);self.assertEqual(result['item']['ownerId'],'a')
+  data=self.request('GET','/api/data',self.a)[1];self.assertEqual([x['id'] for x in data['taskManagement']['lists']],['mine']);self.assertFalse(data['taskManagement']['canManageGroups']);self.assertTrue(data['taskManagement']['canManagePersonal'])
+  self.assertEqual(self.request('GET','/api/data',self.b)[1]['taskLists'],[])
+  self.assertNotIn('mine',[x['id'] for x in self.request('GET','/api/data',self.admin)[1]['taskManagement']['lists']])
+  self.assertEqual(self.save(self.b,{**private,'ownerId':'b','users':['b']})[0],403)
+  body={'listId':'mine','itemId':'first','date':'2026-11-26','done':True};self.assertEqual(self.request('POST','/api/task-progress',self.b,body)[0],404);self.assertEqual(self.request('POST','/api/task-progress',self.admin,body)[0],404);self.assertEqual(self.request('POST','/api/task-progress',self.a,body)[0],200)
+  self.assertEqual(self.save(self.a,{**private,'personal':False,'group':'Loja A'})[0],403)
+  self.assertEqual(self.save(self.a,{**private,'id':'bad-private','users':['b']})[0],403)
+  self.assertEqual(self.save(self.a,{**private,'id':'shared-private','statusMode':'shared'})[0],400)
+  self.assertEqual(self.save(self.a,{**private,'title':'Alterada','ownerId':'b'})[0],200)
+  stored=next(x for x in self.db.records['task_lists'] if x['id']=='mine');self.assertEqual(stored['ownerId'],'a')
+ def test_group_list_cannot_be_converted_to_personal(self):
+  self.assertEqual(self.save()[0],200)
+  converted={**self.x,'personal':True,'group':'','audienceMode':'users','users':['manager']}
+  self.assertEqual(self.save(self.manager,converted)[0],403)
+ def test_personal_recurrence_time_and_legacy_updates(self):
+  private={**self.x,'id':'p2','personal':True,'group':'','audienceMode':'users','users':['a'],'statusMode':'individual','time':'08:30','recurrence':{'unit':'weeks','interval':2},'items':[{'id':'first','title':'Rotina','role':'','users':[]}]}
+  self.assertEqual(self.save(self.a,private)[0],200)
+  legacy={k:v for k,v in private.items() if k not in ('time','recurrence','personal')}
+  self.assertEqual(self.save(self.a,legacy)[0],200)
+  stored=next(x for x in self.db.records['task_lists'] if x['id']=='p2');self.assertEqual(stored['time'],'08:30');self.assertEqual(stored['recurrence'],{'unit':'weeks','interval':2})
+  self.assertEqual(self.save(self.a,{**private,'id':'invalid-hour','time':'24:00'})[0],400)
+ def test_public_calendar_event_recurrence_and_legacy_update(self):
+  event={'id':'ev1','title':'Reunião','eventDate':'2026-11-26','time':'10:15','body':'','audience':['Loja A'],'users':[],'active':True,'category':'Evento','location':'','recurrence':{'unit':'weeks','interval':3}}
+  self.assertEqual(self.request('POST','/api/events',self.admin,{'item':event})[0],200)
+  stored=next(x for x in self.db.records['events'] if x['id']=='ev1');self.assertEqual(stored['recurrence'],{'unit':'weeks','interval':3});self.assertEqual(stored['time'],'10:15')
+  self.assertEqual(self.request('GET','/api/data',self.a)[1]['events'][0]['recurrence'],event['recurrence'])
+  legacy={k:v for k,v in event.items() if k not in ('time','recurrence')};self.assertEqual(self.request('POST','/api/events',self.admin,{'item':legacy})[0],200)
+  saved=next(x for x in self.db.records['events'] if x['id']=='ev1');self.assertEqual(saved['recurrence'],event['recurrence']);self.assertEqual(saved['time'],'10:15')
+  with self.assertRaises(ValueError):self.request('POST','/api/events',self.admin,{'item':{**event,'recurrence':{'unit':'days','interval':0}}})
+  with self.assertRaises(ValueError):self.request('POST','/api/events',self.admin,{'item':{**event,'time':'30:00'}})
  def test_individual_progress_and_completion(self):
   self.assertEqual(self.save()[0],200);self.assertEqual(self.mark(self.a,'second')[0],404);self.assertEqual(self.mark(self.a,'__list__')[0],409)
   self.assertEqual(self.mark(self.a,'first')[0],200);self.assertEqual(self.mark(self.a,'__list__')[0],200)

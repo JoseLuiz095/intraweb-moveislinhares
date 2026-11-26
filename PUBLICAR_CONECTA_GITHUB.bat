@@ -22,7 +22,13 @@ try {
   if (-not (Get-Command $tool -ErrorAction SilentlyContinue)) { throw "Ferramenta $tool nao encontrada. Instale Git for Windows e GitHub CLI." }
  }
  & gh auth status
- if ($LASTEXITCODE -ne 0) { throw 'GitHub CLI nao autenticado. Execute gh auth login e tente novamente.' }
+ if ($LASTEXITCODE -ne 0) {
+  Write-Host 'Vamos conectar sua conta do GitHub pelo navegador.'
+  & gh auth login --hostname github.com --git-protocol https --web
+  if ($LASTEXITCODE -ne 0) { throw 'Login nao concluido. Execute este arquivo novamente para tentar.' }
+  & gh auth setup-git --hostname github.com
+  if ($LASTEXITCODE -ne 0) { throw 'Nao foi possivel configurar a autenticacao do Git.' }
+ }
  $login = ((& gh api user --jq '.login') | Out-String).Trim()
  if ($LASTEXITCODE -ne 0 -or -not $login) { throw 'Nao foi possivel identificar a conta autenticada.' }
  $id = ((& gh api user --jq '.id') | Out-String).Trim()
@@ -60,7 +66,7 @@ try {
  if ($LASTEXITCODE -ne 0) { throw 'Nao foi possivel conferir as tags remotas.' }
  if ($refs) { throw "A tag $tag ja existe. Atualize VERSION para uma nova versao; nada foi enviado." }
  # Copia somente os arquivos de projeto conhecidos; nunca copia a pasta de dados ou a configuracao local.
- $files = @('VERSION','.gitignore','server.py','personal_events.py','tasks.py','PUBLICAR_CONECTA_GITHUB.bat','FONTES_CALENDARIO.md','package.json','package-lock.json','requirements.txt','vite.config.js','index.html','seed.json','importar_sqlite.py','APLICAR_ATUALIZACAO.bat','INICIAR_SERVIDOR_REDE.bat','CRIAR_ADMINISTRADOR.bat','IMPORTAR_BANCO_ANTERIOR.bat','configuracao-local.exemplo.bat','LEIA_PRIMEIRO.txt','LEIA_ATUALIZACAO.txt','LEIA_ATUALIZACAO_LOCAL.txt','ATUALIZAR_SEM_PERDER_DADOS.txt','GITHUB_E_IMPLANTACAO.md','ATUALIZAR_E_INICIAR.bat','atualizar-local.ps1','ATUALIZAR_PELO_GITHUB.bat','atualizar-github.ps1')
+ $files = @('VERSION','.gitignore','server.py','personal_events.py','tasks.py','preview.py','CONECTA.bat','PREVIA_VISUAL.bat','PREVIA_REDE.bat','LEIA_TESTE_RAPIDO.txt','PUBLICAR_CONECTA_GITHUB.bat','FONTES_CALENDARIO.md','package.json','package-lock.json','requirements.txt','vite.config.js','index.html','seed.json','importar_sqlite.py','APLICAR_ATUALIZACAO.bat','INICIAR_SERVIDOR_REDE.bat','CRIAR_ADMINISTRADOR.bat','IMPORTAR_BANCO_ANTERIOR.bat','configuracao-local.exemplo.bat','LEIA_PRIMEIRO.txt','LEIA_ATUALIZACAO.txt','LEIA_ATUALIZACAO_LOCAL.txt','ATUALIZAR_SEM_PERDER_DADOS.txt','GITHUB_E_IMPLANTACAO.md','ATUALIZAR_E_INICIAR.bat','atualizar-local.ps1','ATUALIZAR_PELO_GITHUB.bat','atualizar-github.ps1')
  foreach ($name in $files) {
   $from = Join-Path $source $name
   if (Test-Path -LiteralPath $from -PathType Leaf) { Copy-Item -LiteralPath $from -Destination (Join-Path $clone $name) -Force }

@@ -18,6 +18,17 @@ def day(value):
  if not isinstance(value,str) or not re.fullmatch(r'\d{4}-\d{2}-\d{2}',value): raise ValueError('Data inválida')
  return date.fromisoformat(value)
 
+def normalize_recurrence(value):
+ if value is None:return {'unit':'none','interval':1}
+ if not isinstance(value,dict) or value.get('unit') not in _UNITS:raise ValueError('Recorrência inválida')
+ interval=value.get('interval',1)
+ if type(interval) is not int or not 1<=interval<=365:raise ValueError('Intervalo inválido')
+ return {'unit':value['unit'],'interval':interval}
+
+def normalize_time(value):
+ if not isinstance(value,str) or (value and not re.fullmatch(r'(?:[01]\d|2[0-3]):[0-5]\d',value)):raise ValueError('Horário inválido')
+ return value
+
 def occurs_on(item,when):
  start=day(item.get('eventDate')); target=day(when)
  if target<start:return False
@@ -35,6 +46,7 @@ def managed_groups(user,groups):
  return {g['name'] for g in groups if g.get('active',True) and g.get('name') in memberships and user.get('id') in (g.get('taskManagers') or [])}
 
 def can_manage(user,item,groups):
+ if item.get('personal') is True:return item.get('ownerId')==user.get('id')
  return user.get('role')=='Administrador' or bool(item.get('group') and item['group'] in managed_groups(user,groups))
 
 def audience_mode(item):
@@ -42,6 +54,7 @@ def audience_mode(item):
 
 def can_view(user,item,groups):
  if not item.get('active',True):return False
+ if item.get('personal') is True:return item.get('ownerId')==user.get('id')
  group=item.get('group');mode=audience_mode(item)
  if mode=='users':return user.get('id') in item.get('users',[])
  active_groups={g['name'] for g in groups if g.get('active',True)}
@@ -56,27 +69,27 @@ def text(value,limit,required=False):
 
 def normalize(user,item,groups,users):
  if not isinstance(item,dict) or not valid_id(item.get('id')):raise ValueError('Identificador inválido')
- title=text(item.get('title'),200,True); body=text(item.get('body',''),3000); start=item.get('eventDate');day(start)
+ title=text(item.get('title'),200,True); body=text(item.get('body',''),3000); start=item.get('eventDate');day(start);tm=normalize_time(item.get('time',''))
+ personal=item.get('personal',False)
+ if type(personal) is not bool:raise ValueError('Privacidade inválida')
  group=text(item.get('group',''),150)
  if group and group not in {g['name'] for g in groups if g.get('active',True)}:raise ValueError('Grupo inválido')
- if user.get('role')!='Administrador' and group not in managed_groups(user,groups):raise Forbidden('Sem permissão para gerenciar tarefas neste grupo.')
+ if not personal and user.get('role')!='Administrador' and group not in managed_groups(user,groups):raise Forbidden('Sem permissão para gerenciar tarefas neste grupo.')
  target=item.get('users',[])
  if not isinstance(target,list) or any(not valid_id(x) for x in target) or len(target)!=len(set(target)):raise ValueError('Destinatários inválidos')
  mode_audience=audience_mode(item)
  if mode_audience not in ('group','users'):raise ValueError('Público inválido')
  if mode_audience=='group' and not group:raise ValueError('Selecione um grupo.')
  if mode_audience=='users' and not target:raise ValueError('Selecione usuários.')
+ if personal and (group or mode_audience!='users' or target!=[user['id']]):raise Forbidden('Tarefa pessoal deve ser restrita ao próprio usuário.')
  active_users={x['id']:x for x in users if x.get('active',True)}
  if any(x not in active_users for x in target):raise ValueError('Usuário inválido ou inativo')
  members={x['id'] for x in active_users.values() if group and group in (x.get('groups') or [])}
- if user.get('role')!='Administrador' and any(x not in members for x in target):raise Forbidden('Usuário fora do grupo gerenciado.')
+ if not personal and user.get('role')!='Administrador' and any(x not in members for x in target):raise Forbidden('Usuário fora do grupo gerenciado.')
  allowed=(members|set(target)) if mode_audience=='group' else set(target)
- recur=item.get('recurrence')
- if not isinstance(recur,dict) or recur.get('unit') not in _UNITS:raise ValueError('Recorrência inválida')
- unit=recur['unit']; n=recur.get('interval',1)
- if type(n) is not int or not 1<=n<=365:raise ValueError('Intervalo inválido')
+ recurrence=normalize_recurrence(item.get('recurrence'))
  mode=item.get('statusMode')
- if mode not in ('individual','shared'):raise ValueError('Modo inválido')
+ if mode not in ('individual','shared') or personal and mode!='individual':raise ValueError('Modo inválido')
  if type(item.get('active')) is not bool:raise ValueError('Situação inválida')
  items=item.get('items')
  if not isinstance(items,list) or not 1<=len(items)<=100:raise ValueError('Informe de 1 a 100 tarefas')
@@ -86,7 +99,9 @@ def normalize(user,item,groups,users):
   seen.add(x['id']); item_users=x.get('users',[])
   if not isinstance(item_users,list) or any(not valid_id(i) for i in item_users) or len(item_users)!=len(set(item_users)) or any(i not in allowed for i in item_users):raise ValueError('Responsáveis inválidos')
   normalized.append({'id':x['id'],'title':text(x.get('title'),200,True),'role':text(x.get('role',''),150),'users':item_users})
- return {'id':item['id'],'title':title,'body':body,'eventDate':start,'group':group,'audienceMode':mode_audience,'users':target,'recurrence':{'unit':unit,'interval':n},'statusMode':mode,'items':normalized,'active':item['active']}
+ record={'id':item['id'],'title':title,'body':body,'eventDate':start,'time':tm,'group':group,'audienceMode':mode_audience,'users':target,'recurrence':recurrence,'statusMode':mode,'items':normalized,'active':item['active'],'personal':personal}
+ if personal:record['ownerId']=user['id']
+ return record
 
 def valid_managers(group,users):
  managers=group.get('taskManagers',[])
@@ -96,10 +111,9 @@ def valid_managers(group,users):
 
 def management(user,groups,users,lists):
  admin=user.get('role')=='Administrador'; allowed=managed_groups(user,groups)
- if not admin and not allowed:return None
  eligible_groups=[g for g in groups if g.get('active',True) and (admin or g['name'] in allowed)]
- eligible_users=[{'id':x['id'],'name':x.get('name'),'active':x.get('active',True),'groups':[g for g in (x.get('groups') or []) if admin or g in allowed]} for x in users if x.get('active',True) and (admin or allowed.intersection(x.get('groups') or []))]
- return {'lists':[x for x in lists if can_manage(user,x,groups)],'groups':eligible_groups,'users':eligible_users}
+ eligible_users=[{'id':x['id'],'name':x.get('name'),'active':x.get('active',True),'groups':[g for g in (x.get('groups') or []) if admin or g in allowed]} for x in users if x.get('active',True) and (admin or x.get('id')==user.get('id') or allowed.intersection(x.get('groups') or []))]
+ return {'lists':[x for x in lists if can_manage(user,x,groups)],'groups':eligible_groups,'users':eligible_users,'canManageGroups':bool(admin or allowed),'canManagePersonal':True}
 
 def select_lists(c,user,groups,lists):
  selected=[x for x in lists if can_view(user,x,groups)]
@@ -132,11 +146,17 @@ def save(c,user,item,groups,users,jsonb):
  c.execute('select pg_advisory_xact_lock(hashtextextended(%s,0))',(item['id'],))
  row=c.execute("select data from records where kind='task_lists' and id=%s for update",(item['id'],)).fetchone();old=row[0] if row else None
  if old and not can_manage(user,old,groups):raise Forbidden('Sem permissão para editar esta lista.')
+ old_personal=old.get('personal',False) if old else False
+ if old and 'personal' in item and item['personal'] is not old_personal:raise Forbidden('Não é possível converter uma lista pessoal em grupo ou vice-versa.')
+ if old:
+  item={**item,'personal':old_personal}
+  if 'recurrence' not in item:item['recurrence']=old.get('recurrence')
+  if 'time' not in item:item['time']=old.get('time','')
  new=normalize(user,item,groups,users)
  if old:
-  structural=('eventDate','recurrence','statusMode','group','users')
+  structural=('eventDate','statusMode','group','users')
   before=[(i['id'],i.get('users',[])) for i in old['items']];after=[(i['id'],i.get('users',[])) for i in new['items']]
-  if any(old.get(k)!=new.get(k) for k in structural) or audience_mode(old)!=audience_mode(new) or before!=after:
+  if any(old.get(k)!=new.get(k) for k in structural) or normalize_recurrence(old.get('recurrence'))!=new['recurrence'] or audience_mode(old)!=audience_mode(new) or before!=after:
    if c.execute('select 1 from task_progress where list_id=%s limit 1',(new['id'],)).fetchone():raise Conflict('Esta lista já possui progresso. Crie outra lista para alterar data, recorrência, público ou itens e preservar o histórico.')
  c.execute('insert into records(kind,id,data) values(%s,%s,%s) on conflict(kind,id) do update set data=excluded.data',('task_lists',new['id'],jsonb(new)))
  return new

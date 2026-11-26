@@ -1,0 +1,4 @@
+import React,{useEffect,useState} from 'react';
+import './pagination.css';
+export function Pagination({page,pages,total,pageSize,onPage}){if(pages<=1)return null;return <nav className="pagination" aria-label="Paginação"><span>{(page-1)*pageSize+1}–{Math.min(page*pageSize,total)} de {total}</span><div><button type="button" disabled={page===1} onClick={()=>onPage(page-1)}>← Anterior</button><span aria-live="polite">{page} / {pages}</span><button type="button" disabled={page===pages} onClick={()=>onPage(page+1)}>Próxima →</button></div></nav>}
+export function PagedAccesses({items,renderItem}){const [page,setPage]=useState(1),pages=Math.max(1,Math.ceil(items.length/12)),current=Math.min(page,pages);useEffect(()=>{if(page>pages)setPage(pages)},[page,pages]);return <><div className="access-grid">{items.slice((current-1)*12,current*12).map(renderItem)}</div><Pagination page={current} pages={pages} total={items.length} pageSize={12} onPage={setPage}/></>}

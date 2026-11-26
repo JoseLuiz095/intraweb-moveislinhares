@@ -1,0 +1,25 @@
+CONECTA - TESTE RAPIDO
+
+1. Extraia TODO o ZIP em uma pasta.
+2. Abra CONECTA.bat.
+3. Escolha 1 para abrir a previa visual.
+
+A previa usa apenas Python 3, sem PostgreSQL, instalacao de dependencias ou
+configuracao-local.bat. O navegador abre automaticamente. Mantenha a janela
+aberta durante o teste; ao fechar, os dados de exemplo sao descartados.
+Ela serve para conferir as telas e interacoes. A validacao definitiva de
+permissoes, gravacao e atualizacao deve ocorrer na instalacao com PostgreSQL.
+
+No mesmo menu:
+- Opcao 2: atualizar uma instalacao existente, preservando a configuracao.
+  Faca backup do PostgreSQL e feche o servidor antes de atualizar.
+- Opcao 3: publicar o codigo e a release no GitHub. Requer Git e GitHub CLI
+  autenticado. O publicador mostra os arquivos e pede confirmacao.
+
+PREVIA EM REDE
+No computador que hospedara a previa, escolha opcao 4 em CONECTA.bat
+ou execute PREVIA_REDE.bat. Na outra maquina, abra o endereco exibido
+na janela (http://IP_DO_COMPUTADOR:8089/). Ambos precisam ter comunicacao
+na rede. Mantenha a janela da previa aberta. Se o Windows perguntar,
+permita o acesso do Python na rede privada. Todos compartilham a mesma
+demonstracao; alteracoes seguem somente na memoria.

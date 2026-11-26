@@ -1,6 +1,30 @@
-CONECTA v0.3.14 - ATUALIZACAO LOCAL
+CONECTA v0.3.17 - ATUALIZACAO LOCAL
 
 AJUSTES DESTA VERSAO
+- Opcao 4 em CONECTA.bat inicia a previa em rede, porta 8089.
+- PREVIA_REDE.bat tambem inicia diretamente a demonstracao em rede.
+- O console mostra os enderecos disponiveis para as outras maquinas.
+
+AJUSTES ANTERIORES
+- Corrigida contagem do clique principal em cartoes de instrucoes, inclusive
+  acessos ficticios da previa. Abrir Detalhes isoladamente nao conta como uso.
+- Ranking usa numero de aberturas e, em empate, uso mais recente.
+- Numero antes do raio controla quantidade: 5,6,7,8,9,10,3,4,5...
+- Carrossel horizontal mantem os mais usados no topo. Apenas acessos usados
+  sao mostrados; favoritos continuam fora do ranking.
+- Nao exige nova alteracao estrutural no banco.
+
+AJUSTES ANTERIORES
+- Abra CONECTA.bat e escolha 1 para testar a previa visual sem banco.
+- Cadastro unificado: compromisso privado, evento ou tarefa.
+- Repeticao visual nos tres tipos. A cada 2 semanas significa tempo entre
+  ocorrencias, nao quantidade de repeticoes; a repeticao nao possui data final.
+- Tarefas agora ficam no botao flutuante, com contador de pendencias.
+- Acessos: 12 por pagina; mural: 5 posts por pagina.
+- A previa usa dados de exemplo em memoria e nao acessa configuracao real.
+- Nao ha DDL adicional em relacao a versao 0.3.14.
+
+AJUSTES ANTERIORES
 - Gestores de tarefas sao indicados por estrela entre os membros de cada grupo.
 - Na administracao de Calendario, criar listas com tarefas, recorrencia,
   publico, funcao opcional e conclusao individual ou compartilhada.

@@ -19,3 +19,23 @@ test('filtro vazio remove repetidos; selecionar Todos os inclui novamente',async
  const search=organizeAccess(access,activity,{query:'auditor'});assert.deepEqual(search.popular,[]);assert.deepEqual(search.remaining.map(x=>x.id),['a']);
  const fav=organizeAccess(access,activity,{filter:'Favoritos'});assert.deepEqual(fav.popular,[]);assert.deepEqual(fav.remaining.map(x=>x.id),['c']);
 });
+
+
+test('ranking acompanha aberturas repetidas e desempata pela mais recente',()=>{
+ const access=[{id:'old',name:'Antigo'},{id:'new',name:'Novo'}];
+ const activity={old:{opens:6,lastOpened:'2026-11-26T09:00:00Z'},new:{opens:1,lastOpened:'2026-11-26T10:00:00Z'}};
+ assert.equal(popularAccess(access,activity)[0].id,'old');
+ activity.new.opens=7;assert.equal(popularAccess(access,activity)[0].id,'new');
+ activity.old.opens=7;assert.equal(popularAccess(access,activity)[0].id,'new');
+});
+test('controle começa em cinco, cresce até dez e recomeça em três',async()=>{
+ const {nextPopularLimit}=await import('../src/access-ui.js');let n=5;const values=[n];for(let i=0;i<9;i++){n=nextPopularLimit(n);values.push(n)}
+ assert.deepEqual(values,[5,6,7,8,9,10,3,4,5,6]);
+});
+test('limite selecionado altera a separação e Todos continua incluindo repetidos',async()=>{
+ const {organizeAccess}=await import('../src/access-ui.js');const access=Array.from({length:12},(_,i)=>({id:String(i),name:'Sistema '+i}));const activity=Object.fromEntries(access.map((a,i)=>[a.id,{opens:20-i}]));
+ assert.equal(popularAccess(access,activity).length,5);
+ const initial=organizeAccess(access,activity,{popularLimit:5});assert.equal(initial.popular.length,5);assert.equal(initial.remaining.length,7);
+ const more=organizeAccess(access,activity,{popularLimit:10});assert.equal(more.popular.length,10);assert.equal(more.remaining.length,2);
+ const all=organizeAccess(access,activity,{popularLimit:10,filter:'Todos'});assert.equal(all.remaining.length,12);
+});

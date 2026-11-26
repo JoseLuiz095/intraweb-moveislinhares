@@ -86,3 +86,15 @@ recorrencia, publico e itens nao podem ser mudados; crie outra lista para
 preservar o historico. Repeticoes mensais ou anuais so ocorrem quando o dia
 existe no mes (ex.: dia 31 nao e transferido para fevereiro).
 Para reabrir lista concluida, desmarque uma tarefa que voce pode alterar.
+
+USO SIMPLIFICADO (v0.3.15)
+Abra CONECTA.bat e selecione 1 para previa visual, 2 para atualizar uma
+instalacao existente, ou 3 para publicar a versao no GitHub.
+A previa usa memoria e dados ficticios, sem PostgreSQL, sem dados da empresa.
+As mudancas da previa sao descartadas ao fechar a janela.
+O cadastro de Agendar permite escolher compromisso privado, evento ou tarefa.
+As opcoes de repeticao indicam o tempo entre ocorrencias (ex.: a cada 2 semanas),
+sem limite de repeticoes. O numero nao e uma quantidade de ocorrencias.
+Tarefas pessoais podem ser criadas por qualquer usuario. Gestores mantem
+o compartilhamento limitado aos seus grupos. Use o botao flutuante para
+concluir e editar tarefas ou gerenciar as que estao encerradas.
