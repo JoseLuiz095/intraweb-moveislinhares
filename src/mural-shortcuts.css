@@ -1,0 +1,6 @@
+/* Atalhos de publicação usam o mesmo editor e as permissões administrativas. */
+.story-add{flex:none;scroll-snap-align:start;transition:background-color .18s ease,border-color .18s ease,transform .18s ease}.story-add:hover{background:#fff6ef;border-color:#c68e80}.story-add:active{transform:scale(.98)}
+.mural-composer{display:flex;align-items:center;gap:12px;padding:15px 17px;margin:-8px 0 25px;background:#fff;border:1px solid #e8e4de;border-radius:12px;box-shadow:0 6px 22px rgba(50,32,20,.055)}
+.mural-composer-trigger{display:flex;align-items:center;justify-content:space-between;gap:12px;min-width:0;min-height:44px;flex:1;padding:10px 12px;text-align:left;border:1px solid #e8e4de;border-radius:9px;background:#faf9f7;color:#77716c;transition:border-color .18s ease,background-color .18s ease}.mural-composer-trigger:hover{border-color:#d3a5a2;background:#fff9f6}.mural-composer-trigger strong{flex:none;color:#a80920;font-size:11px}
+@media(max-width:700px){.mural-composer{padding:12px;margin-bottom:20px}.mural-composer-trigger{flex-wrap:wrap;gap:6px;font-size:13px}}
+@media(prefers-reduced-motion:reduce){.story-add,.mural-composer-trigger{transition:none}.story-add:active{transform:none}}

@@ -1,0 +1,14 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {createRequire,Module} from 'node:module';
+import {resolve} from 'node:path';
+const require=createRequire(import.meta.url);
+const React=require('react');
+const {renderToStaticMarkup}=require('react-dom/server');
+const {buildSync}=require('esbuild');
+const compiled=buildSync({entryPoints:[resolve('src/task-editor.jsx')],bundle:true,platform:'node',format:'cjs',write:false,external:['react'],loader:{'.css':'empty'}}).outputFiles[0].text;
+const mod=new Module(resolve('task-editor-test.cjs'));mod.filename=resolve('task-editor-test.cjs');mod.paths=Module._nodeModulePaths(process.cwd());mod._compile(compiled,mod.filename);
+const TaskEditor=mod.exports.default;
+const render=(isAdmin,item=null)=>renderToStaticMarkup(React.createElement(TaskEditor,{isAdmin,item,groups:[],users:[],onSave(){},onClose(){}}));
+test('editor de nova lista abre para gestor e administrador',()=>{for(const isAdmin of [false,true])assert.match(render(isAdmin),/Nova lista de tarefas/)});
+test('editor abre registro legado sem modo de público para ambos os perfis',()=>{for(const isAdmin of [false,true])assert.match(render(isAdmin,{id:'legado',title:'Rotina',group:'',users:['u']}),/Editar lista de tarefas/)});

@@ -1,6 +1,17 @@
-CONECTA v0.3.13 - ATUALIZACAO LOCAL
+CONECTA v0.3.14 - ATUALIZACAO LOCAL
 
 AJUSTES DESTA VERSAO
+- Gestores de tarefas sao indicados por estrela entre os membros de cada grupo.
+- Na administracao de Calendario, criar listas com tarefas, recorrencia,
+  publico, funcao opcional e conclusao individual ou compartilhada.
+- Cartoes no Inicio e no Mural permitem marcar as tarefas do dia e concluir
+  a lista; o calendario apresenta as ocorrencias apenas para consulta.
+- No Mural, botoes permitem criar stories e comunicacoes conforme permissoes.
+- O sistema cria a tabela task_progress e seu indice ao iniciar. A conta do
+  PostgreSQL precisa de permissao CREATE no schema na primeira inicializacao.
+- Faca backup do PostgreSQL antes de atualizar.
+
+AJUSTES ANTERIORES
 - Destaque para stories nao vistos e progresso segmentado durante a exibicao.
 - Stories vistos sao lembrados por usuario neste navegador; nao sincronizam
   entre computadores ou celulares. Limpar os dados do navegador reinicia.

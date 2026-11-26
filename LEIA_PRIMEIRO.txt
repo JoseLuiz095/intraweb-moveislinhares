@@ -68,3 +68,21 @@ Em Administracao > Stories, administradores criam stories para grupos/usuarios. 
 As publicacoes do mural contam com curtir e comentar, disponiveis apenas a usuarios que podem visualizar o informativo. Cada publicacao ou story aceita uma imagem PNG, JPEG ou WEBP de ate 2 MB. Videos e varias imagens na mesma publicacao nao estao disponiveis.
 Na primeira inicializacao desta versao, o aplicativo cria as tabelas social_likes e social_comments se ainda nao existirem. O usuario PostgreSQL configurado precisa ter permissao de criacao de tabelas no esquema usado. Faca backup antes de atualizar.
 Os testes automaticos usam dados simulados; valide tambem PostgreSQL e Windows no ambiente de teste. Nao ha integracao com ERP nem foi concluida a preparacao para producao.
+
+TAREFAS (v0.3.14)
+O administrador define gestores de tarefas por estrela no cadastro de grupos.
+O gestor precisa ser integrante ativo e so administra listas de seus grupos.
+Em Administracao > Calendario, crie listas para o grupo ou pessoas autorizadas,
+com recorrencia e conclusao individual ou compartilhada. Na pagina Inicial ou
+no Mural marque as atividades de hoje e conclua a lista quando estiver pronta.
+O calendario permite consultar outras ocorrencias, sem marcar por ele.
+As conclusoes sao armazenadas por data no PostgreSQL. A primeira inicializacao
+desta versao cria task_progress e indice e exige CREATE no schema. Faca backup.
+A funcao em cada item e apenas um rotulo; nao existe cadastro de cargos.
+Listas podem ser destinadas ao grupo inteiro ou apenas a usuarios selecionados.
+A conclusao pode ser individual ou compartilhada. Em modo individual, cada
+pessoa acompanha somente sua propria conclusao. Apos existir progresso, data,
+recorrencia, publico e itens nao podem ser mudados; crie outra lista para
+preservar o historico. Repeticoes mensais ou anuais so ocorrem quando o dia
+existe no mes (ex.: dia 31 nao e transferido para fevereiro).
+Para reabrir lista concluida, desmarque uma tarefa que voce pode alterar.
