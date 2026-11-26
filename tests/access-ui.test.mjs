@@ -39,3 +39,14 @@ test('limite selecionado altera a separação e Todos continua incluindo repetid
  const more=organizeAccess(access,activity,{popularLimit:10});assert.equal(more.popular.length,10);assert.equal(more.remaining.length,2);
  const all=organizeAccess(access,activity,{popularLimit:10,filter:'Todos'});assert.equal(all.remaining.length,12);
 });
+
+test('ao filtrar por tipo ou pesquisar, inclui acessos que eram populares',async()=>{
+ const {organizeAccess}=await import('../src/access-ui.js');
+ const access=[{id:'a',name:'ERP',type:'Web'},{id:'b',name:'RH',type:'Web'},{id:'c',name:'Terminal',type:'Programa instalado'}];
+ const activity={a:{opens:10},b:{opens:1},c:{opens:3}};
+ const filtered=organizeAccess(access,activity,{filter:'Web'});
+ assert.equal(filtered.showPopular,false);
+ assert.deepEqual(filtered.remaining.map(x=>x.id),['a','b']);
+ const search=organizeAccess(access,activity,{query:'ERP'});
+ assert.deepEqual(search.remaining.map(x=>x.id),['a']);
+});

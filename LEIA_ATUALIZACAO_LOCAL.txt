@@ -1,6 +1,12 @@
-CONECTA v0.3.17 - ATUALIZACAO LOCAL
+CONECTA v0.3.18 - ATUALIZACAO LOCAL
 
 AJUSTES DESTA VERSAO
+- O filtro inicial de acessos mostra Mais acessados em vez de ficar vazio.
+- Demais acessos aparece quando houver resultados, tambem nos outros filtros.
+- A opcao Todos continua mostrando os acessos completos, inclusive repetidos.
+- Nao ha alteracao estrutural no banco nesta versao.
+
+AJUSTES ANTERIORES
 - Opcao 4 em CONECTA.bat inicia a previa em rede, porta 8089.
 - PREVIA_REDE.bat tambem inicia diretamente a demonstracao em rede.
 - O console mostra os enderecos disponiveis para as outras maquinas.
