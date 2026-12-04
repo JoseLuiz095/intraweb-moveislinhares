@@ -1,6 +1,6 @@
 """Listas de tarefas, escopo por grupo e progresso por ocorrência."""
 import re
-from datetime import date
+from datetime import date, datetime, timezone
 
 class Forbidden(Exception): pass
 class NotFound(Exception): pass
@@ -27,6 +27,10 @@ def normalize_recurrence(value):
 
 def normalize_time(value):
  if not isinstance(value,str) or (value and not re.fullmatch(r'(?:[01]\d|2[0-3]):[0-5]\d',value)):raise ValueError('Horário inválido')
+ return value
+
+def normalize_reminder(value):
+ if type(value) is not int or not 0<=value<=10080:raise ValueError('Antecedência do alerta deve ser um número inteiro entre 0 e 10080 minutos')
  return value
 
 def occurs_on(item,when):
@@ -99,7 +103,7 @@ def normalize(user,item,groups,users):
   seen.add(x['id']); item_users=x.get('users',[])
   if not isinstance(item_users,list) or any(not valid_id(i) for i in item_users) or len(item_users)!=len(set(item_users)) or any(i not in allowed for i in item_users):raise ValueError('Responsáveis inválidos')
   normalized.append({'id':x['id'],'title':text(x.get('title'),200,True),'role':text(x.get('role',''),150),'users':item_users})
- record={'id':item['id'],'title':title,'body':body,'eventDate':start,'time':tm,'group':group,'audienceMode':mode_audience,'users':target,'recurrence':recurrence,'statusMode':mode,'items':normalized,'active':item['active'],'personal':personal}
+ record={'id':item['id'],'title':title,'body':body,'eventDate':start,'time':tm,'reminderMinutes':normalize_reminder(item.get('reminderMinutes',5)),'group':group,'audienceMode':mode_audience,'users':target,'recurrence':recurrence,'statusMode':mode,'items':normalized,'active':item['active'],'personal':personal}
  if personal:record['ownerId']=user['id']
  return record
 
@@ -152,8 +156,10 @@ def save(c,user,item,groups,users,jsonb):
   item={**item,'personal':old_personal}
   if 'recurrence' not in item:item['recurrence']=old.get('recurrence')
   if 'time' not in item:item['time']=old.get('time','')
+  if 'reminderMinutes' not in item:item['reminderMinutes']=old.get('reminderMinutes',5)
  new=normalize(user,item,groups,users)
  new['createdBy']=old.get('createdBy') if old else user['id']
+ new['createdAt']=old.get('createdAt') if old else datetime.now(timezone.utc).isoformat()
  if old:
   structural=('eventDate','statusMode','group','users')
   before=[(i['id'],i.get('users',[])) for i in old['items']];after=[(i['id'],i.get('users',[])) for i in new['items']]

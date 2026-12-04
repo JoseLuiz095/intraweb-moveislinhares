@@ -1,0 +1,23 @@
+Conecta 0.4.3 - comparacao com 0.4.2
+
+NOVOS
+LIBERACAO_ROCKETCHAT_INFRA.md
+TELA_ENXUTA_0_4_3.md
+dist/assets/index-DXQSbHix.js
+dist/assets/index-sTKeU98t.css
+ARQUIVOS_ALTERADOS_0_4_3.txt
+
+ALTERADOS
+ACOMPANHAMENTO_EVOLUCAO.md
+LEIA_ATUALIZACAO_LOCAL.txt
+PUBLICAR_CONECTA_GITHUB.bat
+VERSION
+atualizar-local.ps1
+dist/index.html
+package-lock.json
+package.json
+src/main.jsx
+src/service-tabs.css
+src/service-workspace.css
+src/service-workspace.jsx
+tests/service-workspace-interaction.test.mjs

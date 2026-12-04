@@ -1,0 +1,13 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {createRequire,Module} from 'node:module';
+import path from 'node:path';
+import {fileURLToPath} from 'node:url';
+import {localDateKey} from '../src/calendar.js';
+const require=createRequire(import.meta.url),React=require('react'),{renderToStaticMarkup}=require('react-dom/server'),esbuild=require('esbuild');
+const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
+const bundle=esbuild.buildSync({entryPoints:[path.join(root,'src/task-alert.jsx')],bundle:true,platform:'node',format:'cjs',external:['react'],loader:{'.css':'empty'},write:false});
+const file=path.join(root,'src/task-alert-ssr-test.cjs'),loaded=new Module(file);loaded.filename=file;loaded.paths=Module._nodeModulePaths(path.dirname(file));loaded._compile(bundle.outputFiles[0].text,file);
+const TaskAlert=loaded.exports.default;
+test('sem tarefas pendentes não mostra borda',()=>{const lists=[{date:localDateKey(new Date()),time:'',items:[{canComplete:true,done:true}],completed:true}];assert.equal(renderToStaticMarkup(React.createElement(TaskAlert,{lists})),'' )});
+test('o ciclo é iniciado no navegador, não durante renderização no servidor',()=>{const lists=[{date:localDateKey(new Date()),time:'',items:[{canComplete:true,done:false}]}];assert.equal(renderToStaticMarkup(React.createElement(TaskAlert,{lists})),'' )});

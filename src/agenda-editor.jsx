@@ -9,7 +9,7 @@ const presetUnits={daily:'days',weekly:'weeks',monthly:'months',yearly:'years'};
 function readRecurrence(item){const r=item?.recurrence||{};return {unit:units[r.unit]?r.unit:'none',interval:Number.isInteger(Number(r.interval))&&Number(r.interval)>0?Number(r.interval):1}}
 function repeatPreset(r){if(r.unit==='none')return 'none';if(r.interval!==1)return 'custom';return Object.keys(presetUnits).find(k=>presetUnits[k]===r.unit)||'custom'}
 export function prepareAgenda(item,kind,user){const r=readRecurrence(item),items=item?.items?.length?item.items.map(x=>({...x,role:x.role||'',users:[...(x.users||[])]})):[newActivity()];return {
- id:item?.id||makeId(),title:item?.title||'',eventDate:item?.eventDate||localDateKey(new Date()),time:item?.time||'',body:item?.body||'',
+ id:item?.id||makeId(),title:item?.title||'',eventDate:item?.eventDate||localDateKey(new Date()),time:item?.time||'',body:item?.body||'',reminderMinutes:item?.reminderMinutes??5,
  category:item?.category||'Evento',location:item?.location||'',audience:[...(item?.audience||['Geral'])],eventUsers:[...(item?.users||[])],
  recurrence:r,repeatPreset:repeatPreset(r),active:item?.active!==false,statusMode:item?.statusMode||'individual',
  scope:kind==='task'&&item?.id?(item.personal?'self':item.audienceMode==='users'?'users':'group'):'self',group:item?.group||'',taskUsers:[...(item?.personal?[]:item?.users||[])],items,
@@ -21,11 +21,11 @@ export function agendaPayload(kind,v,item,user){const base={title:v.title.trim()
  if(kind==='personal')return item?.id?{...base,id:item.id}:base;
  if(kind==='event')return {...base,id:v.id||makeId(),category:v.category,location:v.location.trim(),audience:v.audience,users:v.eventUsers,active:v.active};
  const personal=v.scope==='self',items=v.advanced?v.items.map(x=>({...x,title:x.title.trim(),role:x.role.trim()})):[{...v.items[0],title:v.title.trim(),role:'',users:[]}];
- return {...base,id:v.id||makeId(),personal,group:personal?'':v.group,audienceMode:personal?'users':v.scope,users:personal?[user.id]:v.taskUsers,items,statusMode:personal?'individual':v.statusMode,active:v.active};
+ return {...base,id:v.id||makeId(),personal,group:personal?'':v.group,audienceMode:personal?'users':v.scope,users:personal?[user.id]:v.taskUsers,items,statusMode:personal?'individual':v.statusMode,active:v.active,reminderMinutes:Number(v.reminderMinutes)};
 }
 
 /* taskManagement e adminData são dados já autorizados pelo servidor. */
-export default function AgendaEditor({initialKind='personal',item=null,canEvents=false,taskManagement=null,adminData=null,user,onSave,onClose,onDeletePersonal,onCreatePoll}){
+export default function AgendaEditor({initialKind='personal',item=null,canEvents=false,taskManagement=null,adminData=null,user,onSave,onClose,onDeletePersonal}){
  const [kind,setKind]=useState(()=>initialKind==='personal'&&!item?.id?'task':['personal','event','task'].includes(initialKind)?initialKind:'task');
  const [v,setV]=useState(()=>prepareAgenda(item,initialKind,user));
  const [error,setError]=useState(''),[saving,setSaving]=useState(false);
@@ -47,6 +47,7 @@ export default function AgendaEditor({initialKind='personal',item=null,canEvents
   if(v.repeatPreset!=='none'&&(!Number.isInteger(Number(v.recurrence.interval))||Number(v.recurrence.interval)<1||Number(v.recurrence.interval)>365)){setError('Informe um número inteiro de 1 a 365 para a repetição.');return}
   if(kind==='event'&&!v.audience.length&&!v.eventUsers.length){setError('Selecione quem poderá visualizar o evento.');return}
   if(kind==='task'){
+   if(v.reminderMinutes===''||!Number.isInteger(Number(v.reminderMinutes))||Number(v.reminderMinutes)<0||Number(v.reminderMinutes)>10080){setError('Informe a antecedência do alerta em minutos, de 0 a 10080.');return}
    if(v.scope!=='self'&&!canShare){setError('Você não tem permissão para compartilhar tarefas.');return}
    if(v.scope!=='self'&&!isAdmin&&!v.group){setError('Selecione o grupo que você gerencia.');return}
    if(v.scope==='group'&&!v.group){setError('Selecione o grupo que receberá a tarefa.');return}
@@ -63,9 +64,10 @@ export default function AgendaEditor({initialKind='personal',item=null,canEvents
  return <div className="overlay agenda-editor-overlay" onClick={()=>{if(!saving)onClose()}}><form ref={modal} className="modal agenda-editor" role="dialog" aria-modal="true" aria-labelledby="agenda-editor-heading" onClick={e=>e.stopPropagation()} onSubmit={submit}>
   <button type="button" className="close" onClick={onClose} disabled={saving} aria-label="Fechar">×</button><span className="eyebrow">CALENDÁRIO</span><h2 id="agenda-editor-heading">{item?.id?'Editar agendamento':'Novo agendamento'}</h2>
   <p className="agenda-subtitle">Escolha o que deseja organizar e quando deve acontecer.</p>
-  <fieldset className="agenda-kinds"><legend>Tipo</legend>{item?.id&&initialKind==='personal'&&<label><input type="radio" name="agenda-kind" checked={kind==='personal'} onChange={()=>changeKind('personal')}/> Compromisso privado</label>}{canEvents&&<label><input type="radio" name="agenda-kind" checked={kind==='event'} disabled={!!item?.id&&initialKind!=='event'} onChange={()=>changeKind('event')}/> Evento</label>}<label><input type="radio" name="agenda-kind" checked={kind==='task'} disabled={!!item?.id&&initialKind!=='task'} onChange={()=>changeKind('task')}/> Tarefa</label>{!item?.id&&onCreatePoll&&<button type="button" className="poll-create" onClick={onCreatePoll}>＋ Enquete</button>}</fieldset>
+  <fieldset className="agenda-kinds"><legend>Tipo</legend>{item?.id&&initialKind==='personal'&&<label><input type="radio" name="agenda-kind" checked={kind==='personal'} onChange={()=>changeKind('personal')}/> Compromisso privado</label>}{canEvents&&<label><input type="radio" name="agenda-kind" checked={kind==='event'} disabled={!!item?.id&&initialKind!=='event'} onChange={()=>changeKind('event')}/> Evento</label>}<label><input type="radio" name="agenda-kind" checked={kind==='task'} disabled={!!item?.id&&initialKind!=='task'} onChange={()=>changeKind('task')}/> Tarefa</label></fieldset>
   <div className="agenda-grid"><label className="agenda-full">Título *<input required autoComplete="off" maxLength={200} value={v.title} onChange={e=>update('title',e.target.value)} placeholder={kind==='task'?'Ex.: Conferir abertura da loja':'Digite um título'}/></label>
-  <label>Data *<input required type="date" value={v.eventDate} onChange={e=>update('eventDate',e.target.value)}/></label><label>Horário <span className="agenda-optional">Opcional</span><input type="time" value={v.time} onChange={e=>update('time',e.target.value)}/></label>
+  <label>Data *<input required type="date" value={v.eventDate} onChange={e=>update('eventDate',e.target.value)}/></label><label><span>Horário <span className="agenda-optional">(opcional)</span></span><input type="time" value={v.time} onChange={e=>update('time',e.target.value)}/></label>
+  {kind==='task'&&(v.time?<label className="agenda-full">Alertar antes do horário <span className="agenda-optional">em minutos</span><input type="number" min="0" max="10080" step="1" required value={v.reminderMinutes} onChange={e=>update('reminderMinutes',e.target.value)}/><small>O aviso começará pela antecedência configurada e se repetirá até concluir a tarefa.</small></label>:<p className="agenda-all-day-hint agenda-full">Sem horário: a tarefa deve ser concluída até o fim do dia e o alerta se repetirá até a conclusão.</p>)}
   <label className="agenda-full">Repetição<select value={v.repeatPreset} onChange={e=>choosePreset(e.target.value)}><option value="none">Não se repete</option><option value="daily">Diariamente</option><option value="weekly">Semanalmente</option><option value="monthly">Mensalmente</option><option value="yearly">Anualmente</option><option value="custom">Personalizar</option></select></label>
   {v.repeatPreset==='custom'&&<div className="agenda-custom-repeat agenda-full"><span>A cada</span><input type="number" aria-label="Quantidade para repetição" min="1" max="365" step="1" required value={v.recurrence.interval} onChange={e=>update('recurrence',{...v.recurrence,interval:e.target.value})}/><select aria-label="Unidade de repetição" value={repeatUnit} onChange={e=>update('recurrence',{...v.recurrence,unit:e.target.value})}>{Object.entries(units).map(([key,labels])=><option key={key} value={key}>{labels[1]}</option>)}</select><small>{example}</small></div>}
   <label className="agenda-full">Detalhes <span className="agenda-optional">Opcional</span><textarea rows="3" maxLength={3000} value={v.body} onChange={e=>update('body',e.target.value)} placeholder="Adicione uma descrição"/></label>

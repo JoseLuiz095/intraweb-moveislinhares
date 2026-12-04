@@ -1,3 +1,5 @@
+> Atualização 0.4.0: consulte MIGRACAO_E_IMPLANTACAO_0_4_0.md para o estado atual. O repositório identificado é JoseLuiz095/intraweb-moveislinhares (main: 0.3.19); acesso disponível somente leitura. O texto abaixo registra os procedimentos e limitações da base. Nenhuma publicação/implantação foi feita nesta entrega.
+
 # Versionamento e implantação
 
 Este projeto reúne frontend React compilado, servidor Python e PostgreSQL externo. A aplicação Python serve os arquivos do frontend e a API na mesma origem. Basta apontar o `DATABASE_URL` para o banco correspondente e definir host/porta, desde que haja acesso e permissões. Esta entrega prepara a configuração, mas ainda precisa de testes e revisões antes de produção.

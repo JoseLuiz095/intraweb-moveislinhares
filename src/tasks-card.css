@@ -4,3 +4,9 @@
 .calendar-detail p{white-space:pre-line}
 .calendar-event.is-complete .agenda-date{background:#f0f1f0;color:#777}.calendar-event.is-complete .calendar-event-copy strong{text-decoration:line-through;color:#777}.calendar-event.is-complete .calendar-event-copy small{color:#888}
 .task-edit{border:0;background:transparent;padding:4px 0;color:#a2091f;font-size:10px;text-decoration:underline}
+.task-list.is-alert{border-color:#cb8c28;background:#fff9eb;box-shadow:0 0 0 2px #f2ce8c}
+.task-list-alert-icon{color:#a65b00;font-size:16px;font-weight:800}
+@media(prefers-reduced-motion:no-preference){.task-list.is-alert{animation:task-attention 2.5s ease-in-out infinite}@keyframes task-attention{50%{box-shadow:0 0 0 4px #f6dca6}}}
+.task-list-meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:5px}.task-list-meta small{color:#77716c;font-size:10px}.task-edit{display:inline-flex;align-items:center;border:1px solid #eaded8;border-radius:7px;padding:4px 8px;background:#fff8f5;color:#a2091f;font-size:10px;font-weight:700;text-decoration:none}.task-edit:hover{background:#fff0eb;border-color:#d4a9a2}.task-edit:focus-visible{outline:2px solid #a2091f;outline-offset:2px}
+/* O destaque permanece discreto; apenas a borda da tela é temporariamente animada. */
+@media(prefers-reduced-motion:no-preference){.task-list.is-alert,.tasks-side-panel.has-task-alert .task-panel-toggle{animation:none}}

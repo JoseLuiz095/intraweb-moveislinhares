@@ -6,7 +6,7 @@ export function filterPosts(posts,{period='all',start='',end='',query='',today=n
 }
 // Mesmo período móvel usado pelos stories; posts legados usam createdAt.
 export function filterPostsByWindow(posts,{period='24h',query='',now=Date.now()}={}){
- const durations={'24h':24*60*60*1000,'48h':48*60*60*1000,'7d':7*24*60*60*1000};
+ const durations={'24h':24*60*60*1000,'48h':48*60*60*1000,'7d':7*24*60*60*1000,'15d':15*24*60*60*1000,'30d':30*24*60*60*1000,'60d':60*24*60*60*1000,'90d':90*24*60*60*1000};
  const windowMs=durations[period];
  const term=query.trim().toLocaleLowerCase('pt-BR');
  return posts.filter(p=>{

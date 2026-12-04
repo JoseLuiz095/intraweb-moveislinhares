@@ -1,3 +1,14 @@
+NOVIDADES v0.3.34
+- Confira se Demais acessos abre automaticamente e pode ser minimizado.
+- Cadastro, alteracao e login aceitam senha curta nao vazia.
+
+NOVIDADES v0.3.33
+- Agende uma comunicacao ou story para alguns minutos depois e publique.
+  Confira que aparece na administracao como Agendado, e nao aparece no mural
+  antes da hora. Aguarde ate 30 segundos para atualizacao automatica.
+- Story agendado fica disponivel por 7 dias a partir do inicio de exibicao.
+- Login JWT e testado na instalacao com PostgreSQL, nao na previa visual.
+
 CONECTA - TESTE RAPIDO
 
 1. Extraia TODO o ZIP em uma pasta.
@@ -23,3 +34,93 @@ na janela (http://IP_DO_COMPUTADOR:8089/). Ambos precisam ter comunicacao
 na rede. Mantenha a janela da previa aberta. Se o Windows perguntar,
 permita o acesso do Python na rede privada. Todos compartilham a mesma
 demonstracao; alteracoes seguem somente na memoria.
+
+NOVIDADES DESTA VERSAO
+- O mural mostra tarefas ao lado do calendario e permite concluir atividades.
+- No cadastro da tarefa, informe o horario e ajuste a antecedencia do aviso.
+  O padrao e 5 minutos; sem horario nao ha alerta. A pagina precisa estar aberta.
+- O aviso apresenta tarefas pendentes dos ultimos 7 dias e antecipacoes de ate
+  7 dias. O status continua registrado por data de ocorrencia.
+- Favoritos e demais acessos possuem botoes para expandir ou minimizar.
+
+NOVIDADES v0.3.21
+- Favoritos substituem a secao Mais acessados na tela inicial.
+- Tarefas tambem ficam no Inicio e podem ser minimizadas.
+- O indicador mostra pendencias de hoje mesmo sem horario; com horario,
+  o aviso animado aparece na antecedencia configurada. A aba deve estar aberta.
+- Calendario e tarefas aparecem em telas pequenas.
+
+NOVIDADES v0.3.22
+- Stories e posts possuem filtros de periodo separados no mural.
+- Posts podem ser filtrados tambem por 15, 30, 60 e 90 dias.
+- Administracao > Enquetes permite criar e consultar os resultados agregados
+  nos grupos gerenciados. O cadastro de agendamentos nao possui atalho de enquete.
+
+NOVIDADES v0.3.23
+- Os avisos de salvamento aparecem flutuantes e desaparecem em 4 segundos.
+- Pendencias destacam o contorno da tela e o card de tarefas; ambos os paineis
+  podem ser minimizados. A aba da aplicacao deve permanecer aberta.
+- No calendario, clique em Mostrar mais para visualizar os demais eventos.
+- Tarefas novas guardam data de criacao para ordenacao. Registros antigos
+  sem esta informacao permanecem sem data de criacao.
+
+NOVIDADES v0.3.24
+- A borda de alerta aparece suavemente durante 3 segundos quando uma
+  pendencia ou o horario de alerta e identificado. O marcador de pendencias
+  permanece no card. Novas pendencias podem disparar um novo aviso.
+- O botao de recolher fica no cabecalho; o card recolhido flutua no canto
+  inferior. As preferencias de recuo nao alteram outras contas.
+- Ajustes de espaco no criador de comunicacao para telas estreitas.
+
+- Use a alca pontilhada para arrastar os blocos ou as setas ao lado para
+  trocar de posicao. A ordem e salva na conta e aplicada no proximo acesso.
+  Na previa sem banco, os dados desaparecem quando ela e encerrada.
+
+NOVIDADES v0.3.25
+- A alca pontilhada permite trocar cards; a area de destino fica destacada.
+  No teclado, foque a alca e use as setas para reorganizar.
+- Em Tarefas e alertas > Configurar alerta, escolha a repeticao e a duracao.
+  O padrao e 5 minutos e 3 segundos, enquanto a aba estiver aberta.
+- Posts, stories e enquetes em criacao possuem rascunho automatico local,
+  neste navegador. Limpar os dados do navegador tambem remove os rascunhos.
+- Na previa, o aviso amarelo desaparece apos 5 segundos.
+
+NOVIDADES v0.3.26
+- Os botoes de recolher/abrir utilizam setas no formato chevron, de acordo
+  com a direcao da acao. A alca de movimentacao fica no cabecalho dos cards.
+- A marca do menu combina Conecta com a identificacao da Moveis Linhares.
+
+NOVIDADES v0.3.27
+- A marca Moveis Linhares identifica o menu da intranet.
+- A borda pulsa continuamente enquanto houver tarefa pendente ou vencida.
+  Em Configurar alerta, escolha a duracao de cada pulsacao; nao ha pausa
+  de cinco minutos. A aba deve permanecer aberta. A configuracao de movimento
+  reduzido do navegador mantem o sinal estatico.
+- Pendencias antigas sem horario continuam disponiveis para conclusao.
+
+NOVIDADE v0.3.28
+- O simbolo do Conecta tambem aparece no icone da aba do navegador.
+
+NOVIDADES v0.3.29
+- O alerta aparece por 5 segundos, aguarda 5 minutos e se repete enquanto
+  houver tarefa pendente. E possivel ajustar duracao e pausa no card de tarefas.
+- Caso ja existam configuracoes pessoais, os valores salvos sao preservados.
+
+NOVIDADES v0.3.30
+- O menu usa uma marca unica para Moveis Linhares e Intranet.
+- Marca e perfil ficam sempre visiveis; em telas menores, as opcoes do menu
+  possuem rolagem propria quando necessario.
+
+NOVIDADES v0.3.31
+- O icone do menu recolhido usa o simbolo da intranet; existe espaco entre
+  o cabecalho e os cards do Inicio.
+- O alerta preserva o ciclo de exibicao/pausa e, se vencer com a aba oculta,
+  reaparece ao voltar. Em Configurar alerta, ha um botao para testar o aviso.
+  Confira os valores salvos: duracao padrao 5 segundos e pausa 5 minutos.
+
+NOVIDADES v0.3.32
+- Tarefa sem horario: prazo ate o fim da data escolhida; o alerta entra no
+  ciclo nesse dia e permanece ate a conclusao, inclusive apos o vencimento.
+- Tarefa com horario: o ciclo comeca pela antecedencia definida na tarefa.
+- A duracao e a pausa do ciclo seguem as preferencias do usuario. O botao
+  de teste mostra o alerta mesmo antes do horario configurado.

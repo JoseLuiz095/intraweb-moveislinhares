@@ -5,7 +5,7 @@ export function popularAccess(access,activity,limit=5){
   if(count)return count;
   const recency=(Date.parse(activity[b.id]?.lastOpened)||0)-(Date.parse(activity[a.id]?.lastOpened)||0);
   return recency||String(a.name||a.id).localeCompare(String(b.name||b.id),'pt-BR',{numeric:true});
- }).slice(0,Math.max(1,Math.min(10,Number.isInteger(limit)?limit:5)));
+ }).slice(0,limit===Infinity?undefined:Math.max(1,Math.min(10,Number.isInteger(limit)?limit:5)));
 }
 export function organizeAccess(access,activity,{filter='',query='',popularLimit=5}={}){
  const text=query.trim().toLocaleLowerCase('pt-BR');
@@ -15,4 +15,14 @@ export function organizeAccess(access,activity,{filter='',query='',popularLimit=
  const ids=new Set(popular.map(x=>x.id));
  const remaining=showPopular&&!filter?matched.filter(x=>!ids.has(x.id)):matched;
  return {popular,remaining,showPopular};
+}
+
+// A busca e os filtros pertencem apenas à seção de demais acessos.
+export function accessSections(access,activity,{filter='',query=''}={}){
+ const favorites=access.filter(item=>activity[item.id]?.favorite);
+ const text=query.trim().toLocaleLowerCase('pt-BR');
+ const remaining=access.filter(item=>!activity[item.id]?.favorite)
+  .filter(item=>`${item.name} ${item.category||''} ${item.description||''}`.toLocaleLowerCase('pt-BR').includes(text))
+  .filter(item=>!filter||item.type===filter);
+ return {favorites,remaining};
 }

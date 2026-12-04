@@ -1,0 +1,96 @@
+/* A mesma linha acomoda os dois controles flutuantes. */
+.app {
+  --floating-action-size: 3rem;
+  --floating-action-gap: .65rem;
+  --suggestion-action-width: 10.75rem;
+  --floating-action-right: max(1rem, env(safe-area-inset-right));
+  --floating-action-bottom: max(1rem, env(safe-area-inset-bottom));
+  --entry-duration: 170ms;
+  --entry-easing: cubic-bezier(.2, .7, .3, 1);
+}
+
+.app .improvement-widget {
+  right: var(--floating-action-right);
+  bottom: var(--floating-action-bottom);
+  gap: var(--floating-action-gap);
+}
+.app .improvement-trigger {
+  justify-content: center;
+  width: var(--suggestion-action-width);
+  height: var(--floating-action-size);
+  padding: 0 .75rem;
+}
+.app .tasks-side-panel.tasks-collapsed {
+  right: calc(var(--floating-action-right) + var(--suggestion-action-width) + var(--floating-action-gap));
+  bottom: var(--floating-action-bottom);
+  z-index: 7;
+}
+.task-floating-toggle {
+  height: var(--floating-action-size);
+  min-height: var(--floating-action-size);
+}
+.app:not(.service-active) .content {
+  padding-bottom: calc(var(--floating-action-bottom) + var(--floating-action-size) + 1.25rem);
+}
+.app:has(.overlay,.story-overlay) .improvement-widget,
+.app:has(.overlay,.story-overlay) .tasks-collapsed {
+  visibility: hidden;
+}
+
+/* Considera a largura ocupada pelo menu lateral expandido. */
+@media (max-width: 1000px) {
+  .app:not(.menu-collapsed) .card-grid,
+  .app:not(.menu-collapsed) .card-grid.has-collapsed,
+  .app:not(.menu-collapsed) .skeleton-layout,
+  .app:not(.menu-collapsed) .email-settings .form-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .page-head { flex-wrap: wrap; }
+  .page-head > * { min-width: 0; }
+}
+.app .modal,
+.app .story-view {
+  min-width: 0;
+  max-height: calc(100dvh - 1.5rem);
+  overscroll-behavior: contain;
+}
+.app .modal :is(h2, p, label),
+.page-head :is(h1, p),
+.tasks-card :is(h2, h3, p) {
+  overflow-wrap: anywhere;
+}
+.story-view-body { justify-content: safe center; }
+@media (max-width: 700px) {
+  .app { --suggestion-action-width: 9.75rem; }
+  .app .improvement-trigger { font-size: .75rem; }
+  .overlay .compose-layout { grid-template-columns: minmax(0, 1fr); }
+  .service-options-popover { max-height: min(70dvh, calc(100dvh - 7rem)); }
+}
+
+/* Entradas breves e deslocamento curto, sem alterar a geometria da página. */
+@media (prefers-reduced-motion: no-preference) {
+  .app .improvement-portal:not([hidden]),
+  .app .modal,
+  .app .story-view,
+  .app .story-transition,
+  .service-options[open] .service-options-popover {
+    animation: conecta-panel-in var(--entry-duration) var(--entry-easing) both;
+  }
+  .floating-notice { animation: conecta-panel-in 150ms ease-out both; }
+  .dashboard-skeleton ::after { animation-iteration-count: 3; }
+}
+@keyframes conecta-panel-in {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .app .improvement-portal,
+  .app .modal,
+  .app .story-view,
+  .app .story-transition,
+  .service-options-popover,
+  .floating-notice {
+    animation: none;
+    transition: none;
+  }
+}

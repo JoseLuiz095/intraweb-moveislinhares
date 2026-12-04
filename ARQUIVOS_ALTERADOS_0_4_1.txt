@@ -1,0 +1,23 @@
+Conecta 0.4.1 - comparacao com pacote entregue 0.4.0
+
+NOVOS
+ABAS_INTEGRADAS_0_4_1.md
+dist/assets/index-B033o-3k.js
+dist/assets/index-DP7y1oqd.css
+src/service-tabs.css
+src/service-tabs.jsx
+tests/service-tabs.test.mjs
+ARQUIVOS_ALTERADOS_0_4_1.txt
+
+ALTERADOS
+ACOMPANHAMENTO_EVOLUCAO.md
+LEIA_ATUALIZACAO_LOCAL.txt
+PUBLICAR_CONECTA_GITHUB.bat
+VERSION
+atualizar-local.ps1
+dist/index.html
+package-lock.json
+package.json
+src/main.jsx
+src/service-workspace.css
+src/service-workspace.jsx

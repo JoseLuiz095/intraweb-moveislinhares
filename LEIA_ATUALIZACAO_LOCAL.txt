@@ -1,4 +1,80 @@
-CONECTA v0.3.19 - ATUALIZACAO LOCAL
+CONECTA v0.4.7 - AJUSTES DE LAYOUT E ANIMACOES
+Tarefas recolhidas e Sugestao tem espaco proprio.
+Grades, formularios e janelas se adaptam a telas menores.
+
+CONECTA v0.4.6 - BOTAO FLUTUANTE DE SUGESTOES
+Sugerir melhoria fica no canto inferior direito, fora do menu lateral.
+
+CONECTA v0.4.5 - CARD DE SUGESTOES
+Sugerir melhoria abre um card no canto inferior direito da tela atual.
+
+CONECTA v0.4.4 - PORTAL DE MELHORIAS
+Leia MELHORIAS_CONECTA.md. Configure o destinatario das sugestoes em E-mail SMTP.
+E-mail e Rocket.Chat usam o menu lateral sem a faixa de abas.
+
+CONECTA v0.4.3 - TELA DOS SERVICOS ENXUTA
+Leia TELA_ENXUTA_0_4_3.md. Encaminhe LIBERACAO_ROCKETCHAT_INFRA.md a TI.
+O HAR confirma SAMEORIGIN no chat; liberacao depende do servidor externo.
+Sem migracao de banco.
+
+HISTORICO
+
+CONECTA v0.4.2 - SERVICOS PADRAO PARA TODOS OS USUARIOS
+Leia CORRECAO_SERVICOS_0_4_2.md e SERVICOS_INTEGRADOS.md.
+E-mail e Rocket.Chat sem cadastro de acesso/grupo. Login Zimbra direto na tela.
+Removido o campo Conta Zimbra vinculada. Sem migracao manual de banco.
+
+HISTORICO
+
+CONECTA v0.4.1 - ABAS INTERNAS ZIMBRA E ROCKET.CHAT
+Leia ABAS_INTEGRADAS_0_4_1.md. Atualizacao sobre 0.4.0, sem migracao de banco.
+Mantem os paineis ao alternar modulos, com area central ampliada.
+Liberacao de iframe/HTTPS/autenticacao nos servicos continua externa.
+
+HISTORICO
+
+CONECTA v0.4.0 - PASTAS, SERVICOS E SMTP
+Leia ENTREGA_V0_4_0.md e MIGRACAO_E_IMPLANTACAO_0_4_0.md antes de aplicar.
+Pastas compartilhadas/pessoais; E-mail e Rocket.Chat separados;
+cadastro SMTP com Reply-To, ativo, chave local protegida e teste salvo.
+Inclui PWA e visual/login da etapa anterior. Integracoes reais, HTTPS,
+Windows e banco real dependem de homologacao no ambiente da empresa.
+166 testes Python e 104 JavaScript aprovados; build aprovado.
+Nada publicado ou implantado por esta entrega.
+
+HISTORICO DAS VERSOES ANTERIORES
+
+CONECTA v0.3.35 - REFINAMENTO VISUAL
+Login animado e identidade institucional. Leia VISUAL_V0_3_35.md antes de aplicar.
+SMTP real e demais pendencias do projeto permanecem abertas.
+
+CONECTA v0.3.34 - ATUALIZACAO LOCAL
+
+- Demais acessos inicia aberto na tela inicial, com opcao de minimizar.
+- Senhas nao vazias continuam aceitas sem tamanho minimo.
+- Nenhuma alteracao estrutural no banco e necessaria.
+
+HISTORICO
+CONECTA v0.3.33 - ATUALIZACAO LOCAL
+
+NESTA VERSAO
+- Login utiliza JWT assinado em cookie HttpOnly; duracao da sessao: 8 horas.
+- A atualizacao encerra sessoes anteriores; os usuarios devem entrar novamente.
+- Comunicacoes e stories podem ter data e hora de inicio de exibicao.
+- Em branco, a publicacao segue imediata; stories duram 7 dias apos o inicio.
+- O horario usa o fuso configurado no computador do editor. A tela atualiza
+  automaticamente a cada 30 segundos, podendo aparecer com esse atraso.
+- O atualizador instala as dependencias Python antes de trocar arquivos.
+  O pacote PyJWT exige acesso ao repositorio Python configurado no servidor.
+- Nenhuma migration SQL e necessaria; a data e salva nos registros existentes.
+- A previa visual simula publicacoes, mas nao valida login JWT real.
+
+HISTORICO
+CONECTA v0.3.32 - ATUALIZACAO LOCAL
+
+NESTA VERSAO: Favoritos substituem Mais acessados; tarefas minimizaveis no
+Inicio e indicador persistente de pendencias do dia. Os itens abaixo registram
+tambem o historico das atualizacoes anteriores.
 
 AJUSTES DESTA VERSAO
 - Retirado filtro Todos; mais acessados se ajustam em linhas, sem rolagem lateral.

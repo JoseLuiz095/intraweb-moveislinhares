@@ -1,4 +1,7 @@
 """Valida permissão, recorrência e histórico com banco simulado (não substitui PostgreSQL)."""
+import smtp_service
+import access_folders
+import connected_services
 import io,json,os,sys,types,unittest
 from datetime import date
 from pathlib import Path
@@ -46,6 +49,18 @@ class TasksTest(unittest.TestCase):
   return out[0]
  def save(self,user=None,item=None):return self.request('POST','/api/task-lists',user or self.manager,{'item':item or self.x})
  def mark(self,user,item_id,done=True,date_str='2026-11-26'):return self.request('POST','/api/task-progress',user,{'listId':'list1','itemId':item_id,'date':date_str,'done':done})
+ def test_created_time_is_server_set_and_preserved(self):
+  status,result=self.save(item={**self.x,'createdAt':'2099-01-01T00:00:00Z'})
+  self.assertEqual(status,200);created=result['item']['createdAt'];self.assertNotEqual(created,'2099-01-01T00:00:00Z')
+  status,result=self.save(item={**self.x,'title':'Editada','createdAt':'2099-01-01T00:00:00Z'})
+  self.assertEqual(status,200);self.assertEqual(result['item']['createdAt'],created)
+ def test_reminder_default_validation_and_legacy_edit(self):
+  self.assertEqual(self.save()[1]['item']['reminderMinutes'],5)
+  self.assertEqual(self.save(item={**self.x,'reminderMinutes':15})[1]['item']['reminderMinutes'],15)
+  self.assertEqual(self.save(item={**self.x,'title':'Editada sem campo novo'})[1]['item']['reminderMinutes'],15)
+  self.assertEqual(self.request('GET','/api/data',self.a)[1]['taskLists'][0]['reminderMinutes'],15)
+  for value in (-1,10081,1.5,True,'5',None):
+   self.assertEqual(self.save(item={**self.x,'reminderMinutes':value})[0],400)
  def test_access_activity_includes_last_opened_for_ranking(self):
   from datetime import datetime,timezone
   original=self.db.execute;instant=datetime(2026,11,26,12,0,tzinfo=timezone.utc)

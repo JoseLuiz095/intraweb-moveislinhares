@@ -1,4 +1,7 @@
 """Regressao de regras sociais usando armazenamento simulado; nao substitui teste PostgreSQL."""
+import smtp_service
+import access_folders
+import connected_services
 import io
 import json
 import os
@@ -26,7 +29,7 @@ class DB:
  def __enter__(self):return self
  def __exit__(self,*args):pass
  def execute(self,sql,args=()):
-  if sql.startswith('select pg_advisory'):return Cursor([])
+  if sql.startswith('select pg_advisory') or sql.startswith('delete from password_resets'):return Cursor([])
   if sql.startswith('select access_id') or sql.startswith('select data from personal_events'):return Cursor([])
   if sql.startswith('select post_id,user_id,reaction from social_likes'):return Cursor([(p,u,r) for (p,u),r in self.likes.items() if p in args[0]])
   if sql.startswith('select id,post_id,author,body,created_at from social_comments'):return Cursor([x for x in self.comments if x[1] in args[0]])
@@ -55,6 +58,17 @@ class SocialTests(unittest.TestCase):
   data={'id':'s1','title':'Story','body':'Novidade','image':'','category':'Aviso','audience':['TI'],'users':[],'published':True,'active':True};data.update(values);return data
  def post(self,**values):
   data={'id':'p1','title':'Comunicado','body':'Mensagem','audience':['TI'],'users':[],'published':True,'active':True};data.update(values);return data
+ def test_alert_settings_stay_with_authenticated_user(self):
+  self.assertEqual(self.req('POST','/api/alert-settings',self.admin,{'intervalMinutes':10,'durationSeconds':5,'id':'b'})[0],200)
+  self.assertEqual(self.req('GET','/api/data',self.admin)[1]['alertSettings']['intervalMinutes'],10)
+  self.assertIsNone(self.req('GET','/api/data',self.loja)[1]['alertSettings'])
+  self.assertEqual(self.req('POST','/api/alert-settings',self.loja,{'intervalMinutes':True})[0],400)
+ def test_layout_is_private_and_server_owns_user_id(self):
+  order=['tasks','news','access']
+  self.assertEqual(self.req('POST','/api/layout',self.admin,{'page':'home','order':order,'id':'b'})[0],200)
+  self.assertEqual(self.req('GET','/api/data',self.admin)[1]['layout']['home'],order)
+  self.assertIsNone(self.req('GET','/api/data',self.loja)[1]['layout'])
+  self.assertEqual(self.req('POST','/api/layout',self.loja,{'page':'home','order':['tasks','tasks','news']})[0],400)
  def test_poll_scope_vote_and_results(self):
   poll={'id':'poll1','question':'Qual opção?','group':'Loja','options':['A','B']}
   self.assertEqual(self.req('POST','/api/polls',self.loja,{'item':poll})[0],403)
@@ -63,6 +77,7 @@ class SocialTests(unittest.TestCase):
   self.assertEqual(self.req('POST','/api/polls',self.loja,{'item':poll})[0],200)
   self.assertEqual(self.req('POST','/api/polls',self.loja,{'item':poll})[0],409)
   self.assertEqual(self.req('GET','/api/data',self.admin)[1]['polls'],[])
+  managed=self.req('GET','/api/data',self.admin)[1]['pollManagement'];self.assertEqual([p['id'] for p in managed],['poll1'])
   self.assertEqual(self.req('POST','/api/poll-vote',self.admin,{'id':'poll1','optionId':'0'})[0],404)
   self.assertEqual(self.req('POST','/api/poll-vote',self.loja,{'id':'poll1','optionId':'0'})[0],200)
   self.assertEqual(self.req('POST','/api/poll-vote',self.loja,{'id':'poll1','optionId':'1'})[0],200)

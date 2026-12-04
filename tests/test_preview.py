@@ -20,6 +20,17 @@ class PreviewTest(unittest.TestCase):
   try:
    with urlopen(req,timeout=5) as r:return r.status,json.load(r)
   except HTTPError as e:return e.code,json.load(e)
+ def test_alert_settings_saved_and_invalid_values_rejected(self):
+  self.assertEqual(self.post('/api/alert-settings',{'intervalMinutes':5,'durationSeconds':10})[0],200)
+  self.assertEqual(self.get('/api/data')['alertSettings']['durationSeconds'],10)
+  self.assertEqual(self.post('/api/alert-settings',{'intervalMinutes':0,'durationSeconds':10})[0],400)
+  self.assertEqual(self.post('/api/alert-settings',{'intervalMinutes':5,'durationSeconds':900})[0],400)
+ def test_layout_persisted_and_validated_in_preview(self):
+  order=['tasks','news','access']
+  self.assertEqual(self.post('/api/layout',{'page':'home','order':order})[0],200)
+  self.assertEqual(self.get('/api/data')['layout']['home'],order)
+  self.assertEqual(self.post('/api/layout',{'page':'home','order':['tasks','tasks','news']})[0],400)
+  self.assertEqual(self.get('/api/data')['layout']['home'],order)
  def test_session_and_seed_are_demo_only(self):
   session=self.get('/api/session');data=self.get('/api/data')
   self.assertTrue(session['preview']);self.assertTrue(data['preview']);self.assertEqual(session['user']['id'],'demo-admin')

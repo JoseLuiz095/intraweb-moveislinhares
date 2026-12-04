@@ -83,3 +83,49 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 @media(max-width:700px){.skeleton-layout{grid-template-columns:1fr;gap:24px}.skeleton-banner{height:132px}.skeleton-story{height:130px}}
 
 .calendar-day.is-selected .calendar-day-dots .dot-event{background:#ffd86c}.calendar-day.is-selected .calendar-day-dots .dot-post{background:#fff}.calendar-day.is-selected .calendar-day-dots .dot-personal{background:#a9d6ff}
+
+/* Mantém agenda e tarefas acessíveis nas telas compactas. */
+@media(max-width:700px){
+ .social-layout>aside{display:block}
+ .social-layout>aside,.social-layout>div{max-width:100%}
+ .calendar-event,.task-list,.poll-card,.post{min-width:0;overflow-wrap:anywhere}
+ .calendar-detail p,.post-body,.poll-card h3{overflow-wrap:anywhere}
+ .overlay{padding:12px}
+ .modal{width:min(100%,620px);max-height:calc(100dvh - 24px)}
+}
+@media(max-width:400px){
+ .calendar-nav{flex-wrap:wrap}
+ .task-list-footer{flex-wrap:wrap}
+ .poll-answer{min-width:0;align-items:flex-start}
+ .poll-answer span{min-width:0;overflow-wrap:anywhere}
+ .sidebar .brand b{font-size:18px}
+}
+@media(min-width:701px) and (max-height:680px){
+ .sidebar{overflow-y:auto;overscroll-behavior:contain}
+ .sidebar .side-footer{flex-shrink:0}
+}
+.brand{padding-bottom:22px;align-items:flex-start}.brand-mark{line-height:1.1}.brand-company{display:block;width:125px;height:53px;object-fit:contain;object-position:left center;margin-top:3px}.menu-toggle{display:grid;place-items:center}.menu-collapsed .brand-company{display:none}@media(max-width:700px){.brand-company{display:none}.brand{align-items:center}}
+/* A marca institucional ocupa o cabeçalho; no menu recolhido fica o símbolo. */
+.brand{padding:2px 8px 22px;align-items:center}.brand .brand-mark{display:none}.brand-company{display:block;width:155px;height:70px;object-fit:contain;margin:0}.brand small{margin-top:0;letter-spacing:.18em}.menu-collapsed .brand .brand-mark{display:block}.menu-collapsed .brand>div{display:none}@media(max-width:700px){.brand-company{display:block;width:112px;height:48px}.brand small{font-size:7px}.brand{padding:0 8px}}
+/* Mantém marca e perfil visíveis enquanto apenas a navegação rola. */
+@media(min-width:701px){
+ .sidebar{display:flex;flex-direction:column;overflow:visible;min-height:0;height:100dvh;padding:14px 12px 12px}
+ .sidebar-header{display:flex;flex-direction:column;align-items:stretch;flex:none}
+ .sidebar-header .brand{padding:0 6px 8px}.sidebar-header .brand-company{height:57px}
+ .sidebar-header .menu-toggle{margin:0 0 4px}
+ .sidebar-nav{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#d7cbc4 transparent}
+ .sidebar-nav .nav-title{padding:10px 9px 5px}.sidebar-nav .nav{min-height:38px;padding:8px 9px}
+ .sidebar .side-footer{margin-top:4px;flex:none}.sidebar-profile{margin:4px 0 0;padding-top:7px}.side-footer>span{margin:8px 8px 0}
+ .menu-collapsed .sidebar-header .brand{justify-content:center;padding:0 0 8px}.menu-collapsed .sidebar-nav .nav{justify-content:center;padding:9px}
+}
+@media(max-width:700px){
+ .sidebar{position:sticky;top:0;inset:auto;display:grid;grid-template-columns:minmax(0,1fr) auto auto;grid-template-rows:auto auto;align-items:center;overflow:visible;width:100%;height:auto;max-height:100dvh;padding:7px 9px;z-index:8;background:#fff}
+ .sidebar-header{display:contents}.sidebar .brand{grid-column:1;grid-row:1}.sidebar .menu-toggle{grid-column:2;grid-row:1}.sidebar .side-footer{grid-column:3;grid-row:1;min-width:0;margin:0;display:block}
+ .sidebar-nav{grid-column:1/-1;grid-row:2;min-height:0;max-height:min(50dvh,380px);overflow-y:auto;overscroll-behavior:contain}
+ .mobile-nav-closed .sidebar-nav{display:none}.mobile-nav-open .sidebar-nav{display:block}
+ .sidebar-profile .profile-name{display:block;min-width:0;max-width:88px}.sidebar-profile .profile-name strong,.sidebar-profile .profile-name small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ .sidebar .side-footer>span{display:block;margin:2px 0 0;font-size:7px;letter-spacing:0;white-space:nowrap}.sidebar-profile .profile-trigger{gap:5px}.sidebar-profile .profile-dropdown{z-index:10}
+}
+@media(max-width:380px){.sidebar-profile .profile-name{max-width:58px}.sidebar .side-footer>span{font-size:6px}}
+/* A versão compacta reutiliza o símbolo da marca da intranet. */
+.brand .brand-mark{width:43px;height:43px;object-fit:contain}.menu-collapsed .brand .brand-mark{display:block}

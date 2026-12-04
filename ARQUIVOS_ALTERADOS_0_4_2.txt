@@ -1,0 +1,26 @@
+Conecta 0.4.2 - comparacao com 0.4.1
+
+NOVOS
+CORRECAO_SERVICOS_0_4_2.md
+dist/assets/index-DwZ-0AI1.js
+ARQUIVOS_ALTERADOS_0_4_2.txt
+
+ALTERADOS
+ACOMPANHAMENTO_EVOLUCAO.md
+LEIA_ATUALIZACAO_LOCAL.txt
+PUBLICAR_CONECTA_GITHUB.bat
+SERVICOS_INTEGRADOS.md
+VERSION
+atualizar-local.ps1
+configuracao-local.exemplo.bat
+connected_services.py
+dist/index.html
+package-lock.json
+package.json
+server.py
+src/integrated-services.jsx
+src/main.jsx
+src/service-workspace.jsx
+tests/integrated-services.test.mjs
+tests/service-workspace-interaction.test.mjs
+tests/test_connected_services.py

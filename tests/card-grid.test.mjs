@@ -1,0 +1,11 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {createRequire,Module} from 'node:module';
+import {resolve} from 'node:path';
+const require=createRequire(import.meta.url),React=require('react'),{renderToStaticMarkup}=require('react-dom/server'),{buildSync}=require('esbuild');
+const source=buildSync({entryPoints:[resolve('src/card-grid.jsx')],bundle:true,platform:'node',format:'cjs',write:false,external:['react'],loader:{'.css':'empty'}}).outputFiles[0].text;
+const mod=new Module(resolve('grid-test.cjs'));mod.filename=resolve('grid-test.cjs');mod.paths=Module._nodeModulePaths(process.cwd());mod._compile(source,mod.filename);
+const {swapCards,normalizeOrder}=mod.exports;
+test('troca posições sem alterar a ordem original e ignora destinos inválidos',()=>{const order=['access','news','tasks'];assert.deepEqual(swapCards(order,'access','tasks'),['tasks','news','access']);assert.deepEqual(order,['access','news','tasks']);assert.equal(swapCards(order,'bad','tasks'),order)});
+test('ignora layout salvo inválido',()=>{const ids=['access','news','tasks'];assert.deepEqual(normalizeOrder(['tasks','tasks','news'],ids),ids);assert.deepEqual(normalizeOrder(['tasks','news','access'],ids),['tasks','news','access'])});
+test('cards têm controles acessíveis para arrastar e reorganizar pelo teclado',()=>{const html=renderToStaticMarkup(React.createElement(mod.exports.default,{page:'home',slots:[{id:'access',label:'Acessos',content:React.createElement(mod.exports.CardDragHandle)},{id:'news',label:'Novidades',content:React.createElement(mod.exports.CardDragHandle)},{id:'tasks',label:'Tarefas',content:React.createElement(mod.exports.CardDragHandle)}],onSave(){}}));assert.match(html,/Arrastar Acessos/);assert.match(html,/use as setas do teclado para mover Novidades/);assert.doesNotMatch(html,/Mover Novidades para posição anterior/)});

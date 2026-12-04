@@ -1,0 +1,15 @@
+{
+  "id": "/",
+  "name": "Conecta Móveis Linhares",
+  "short_name": "Conecta",
+  "description": "Acessos, comunicação e tarefas da Móveis Linhares.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#ce0811",
+  "icons": [
+    {"src":"/icons/conecta-192.png","sizes":"192x192","type":"image/png"},
+    {"src":"/icons/conecta-512.png","sizes":"512x512","type":"image/png"}
+  ]
+}

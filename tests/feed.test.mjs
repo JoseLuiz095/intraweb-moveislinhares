@@ -13,3 +13,12 @@ test('período comum aplica as mesmas 24 horas móveis aos posts',async()=>{
  assert.deepEqual(filterPostsByWindow(list,{period:'48h',now}).map(p=>p.id),['limite','antigo']);
  assert.deepEqual(filterPostsByWindow(list,{period:'all',now}).map(p=>p.id),['limite','antigo','futuro','erro']);
 });
+
+test('períodos dos posts incluem limites de 15, 30, 60 e 90 dias',async()=>{
+ const {filterPostsByWindow}=await import('../src/feed.js');
+ const now=Date.parse('2026-11-27T12:00:00Z'),day=86400000;
+ for(const n of [15,30,60,90]){
+  const posts=[{id:'limite',publishedAt:new Date(now-n*day).toISOString()},{id:'fora',publishedAt:new Date(now-n*day-1).toISOString()}];
+  assert.deepEqual(filterPostsByWindow(posts,{now,period:`${n}d`}).map(x=>x.id),['limite']);
+ }
+});

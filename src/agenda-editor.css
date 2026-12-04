@@ -2,3 +2,6 @@
 @media(max-width:700px){.agenda-editor{padding:20px 16px}.agenda-grid{grid-template-columns:1fr}.agenda-full{grid-column:auto}.agenda-editor input:not([type=checkbox]):not([type=radio]),.agenda-editor select,.agenda-editor textarea{font-size:16px}.agenda-actions{bottom:-20px}}
 
 .agenda-editor .agenda-active-toggle{display:flex;flex-direction:row;align-items:center;gap:7px;margin-top:12px;font-weight:500}
+.agenda-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.agenda-grid>label{min-width:0;margin:0}.agenda-grid input[type=date],.agenda-grid input[type=time]{min-width:0;max-width:100%}
+@media(max-width:700px){.agenda-grid{grid-template-columns:minmax(0,1fr)}}
+.agenda-all-day-hint{margin:0;padding:10px 12px;border:1px solid #f0e6d8;border-radius:8px;background:#fffaf4;color:#6d5d4a;font-size:11px;line-height:1.5}

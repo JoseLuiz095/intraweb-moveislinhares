@@ -66,13 +66,13 @@ try {
  if ($LASTEXITCODE -ne 0) { throw 'Nao foi possivel conferir as tags remotas.' }
  if ($refs) { throw "A tag $tag ja existe. Atualize VERSION para uma nova versao; nada foi enviado." }
  # Copia somente os arquivos de projeto conhecidos; nunca copia a pasta de dados ou a configuracao local.
- $files = @('VERSION','.gitignore','server.py','personal_events.py','tasks.py','polls.py','preview.py','CONECTA.bat','PREVIA_VISUAL.bat','PREVIA_REDE.bat','LEIA_TESTE_RAPIDO.txt','PUBLICAR_CONECTA_GITHUB.bat','FONTES_CALENDARIO.md','package.json','package-lock.json','requirements.txt','vite.config.js','index.html','seed.json','importar_sqlite.py','APLICAR_ATUALIZACAO.bat','INICIAR_SERVIDOR_REDE.bat','CRIAR_ADMINISTRADOR.bat','IMPORTAR_BANCO_ANTERIOR.bat','configuracao-local.exemplo.bat','LEIA_PRIMEIRO.txt','LEIA_ATUALIZACAO.txt','LEIA_ATUALIZACAO_LOCAL.txt','ATUALIZAR_SEM_PERDER_DADOS.txt','GITHUB_E_IMPLANTACAO.md','ATUALIZAR_E_INICIAR.bat','atualizar-local.ps1','ATUALIZAR_PELO_GITHUB.bat','atualizar-github.ps1')
+ $files = @('VERSION','.gitignore','access_folders.py','connected_services.py','secret_store.py','smtp_service.py','configurar_smtp.py','SMTP_REUTILIZAR_AUTOMACAO.md','SERVICOS_INTEGRADOS.md','MIGRACAO_E_IMPLANTACAO_0_4_0.md','MELHORIAS_CONECTA.md','TELA_ENXUTA_0_4_3.md','LIBERACAO_ROCKETCHAT_INFRA.md','ARQUIVOS_ALTERADOS_0_4_3.txt','CORRECAO_SERVICOS_0_4_2.md','ARQUIVOS_ALTERADOS_0_4_2.txt','ABAS_INTEGRADAS_0_4_1.md','ARQUIVOS_ALTERADOS_0_4_1.txt','ENTREGA_V0_4_0.md','ARQUIVOS_ALTERADOS_0_4_0.txt','ACOMPANHAMENTO_EVOLUCAO.md','VISUAL_V0_3_35.md','THIRD_PARTY_NOTICES.txt','server.py','personal_events.py','tasks.py','polls.py','layout_preferences.py','publication_schedule.py','preview.py','CONECTA.bat','PREVIA_VISUAL.bat','PREVIA_REDE.bat','LEIA_TESTE_RAPIDO.txt','PUBLICAR_CONECTA_GITHUB.bat','FONTES_CALENDARIO.md','package.json','package-lock.json','requirements.txt','vite.config.js','index.html','seed.json','importar_sqlite.py','APLICAR_ATUALIZACAO.bat','INICIAR_SERVIDOR_REDE.bat','CRIAR_ADMINISTRADOR.bat','IMPORTAR_BANCO_ANTERIOR.bat','configuracao-local.exemplo.bat','LEIA_PRIMEIRO.txt','LEIA_ATUALIZACAO.txt','LEIA_ATUALIZACAO_LOCAL.txt','ATUALIZAR_SEM_PERDER_DADOS.txt','GITHUB_E_IMPLANTACAO.md','ATUALIZAR_E_INICIAR.bat','atualizar-local.ps1','ATUALIZAR_PELO_GITHUB.bat','atualizar-github.ps1')
  foreach ($name in $files) {
   $from = Join-Path $source $name
   if (Test-Path -LiteralPath $from -PathType Leaf) { Copy-Item -LiteralPath $from -Destination (Join-Path $clone $name) -Force }
  }
- $extensions = @('.js','.jsx','.mjs','.css','.json','.html','.py','.md','.txt','.bat','.ps1','.yml','.yaml','.png','.jpg','.jpeg','.webp','.svg','.ico','.woff','.woff2')
- foreach ($name in @('src','dist','tests','.github','agente-windows')) {
+ $extensions = @('.js','.jsx','.mjs','.css','.json','.html','.py','.md','.txt','.bat','.ps1','.yml','.yaml','.png','.jpg','.jpeg','.webp','.svg','.ico','.woff','.woff2','.webmanifest','.conf')
+ foreach ($name in @('public','deploy','src','dist','tests','.github','agente-windows')) {
   $from = Join-Path $source $name
   if (-not (Test-Path -LiteralPath $from -PathType Container)) { continue }
   $items = Get-ChildItem -LiteralPath $from -Recurse -File -Force | Where-Object {

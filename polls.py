@@ -32,3 +32,11 @@ def project(polls,votes,user,groups):
    if v.get('userId')==user['id']:selected=v['optionId']
   result.append({**poll,'counts':counts,'myVote':selected,'total':sum(counts.values())})
  return sorted(result,key=lambda x:x.get('createdAt',''),reverse=True)
+
+
+def management(polls_list,votes,user,groups):
+ # Resultados agregados apenas dos grupos gerenciados, sem identidades dos votantes.
+ allowed=tasks.managed_groups(user,groups)
+ if not allowed:return []
+ scope={**user,'groups':list(allowed)}
+ return project(polls_list,votes,scope,groups)

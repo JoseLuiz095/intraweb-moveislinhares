@@ -50,3 +50,19 @@ test('ao filtrar por tipo ou pesquisar, inclui acessos que eram populares',async
  const search=organizeAccess(access,activity,{query:'ERP'});
  assert.deepEqual(search.remaining.map(x=>x.id),['a']);
 });
+
+test('favoritos aparecem separados dos demais e os filtros não os duplicam',async()=>{
+ const {accessSections}=await import('../src/access-ui.js');
+ const access=[{id:'a',name:'ERP',type:'Web'},{id:'b',name:'Auditor',type:'Programa instalado'},{id:'c',name:'Sistema',type:'Web'}];
+ const activity={a:{favorite:true,opens:0},b:{opens:20},c:{opens:1}};
+ let result=accessSections(access,activity);
+ assert.deepEqual(result.favorites.map(x=>x.id),['a']);
+ assert.deepEqual(result.remaining.map(x=>x.id),['b','c']);
+ result=accessSections(access,activity,{filter:'Web',query:'sistema'});
+ assert.deepEqual(result.favorites.map(x=>x.id),['a']);
+ assert.deepEqual(result.remaining.map(x=>x.id),['c']);
+ activity.a.favorite=false;
+ result=accessSections(access,activity);
+ assert.equal(result.favorites.length,0);
+ assert.deepEqual(result.remaining.map(x=>x.id),['a','b','c']);
+});
