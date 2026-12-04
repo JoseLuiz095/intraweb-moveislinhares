@@ -3,4 +3,23 @@
 @media(min-width:701px){.menu-collapsed .sidebar-header .brand{padding:10px 4px!important}.menu-collapsed .sidebar-header .brand .brand-mark{width:36px;height:36px}.sidebar-nav .nav{min-height:40px}}
 @media(max-width:700px){.sidebar{border-bottom:1px solid #e7e6dd;box-shadow:0 3px 10px #262d2505}.sidebar-header .brand{padding:3px 8px!important;margin:0;justify-content:flex-start;border-radius:7px;min-height:43px}.sidebar-header .brand-company{width:104px;height:37px}.sidebar .profile-trigger{padding:5px;background:transparent}.sidebar-nav .nav-title{font-size:8px}.content{padding:20px 14px 40px}.welcome{padding:21px 20px;min-height:145px}.welcome h1{font-size:25px}.welcome p{font-size:11px;max-width:80%}.welcome-decoration{opacity:.25;right:0}.section-head h2{font-size:18px}.page-head h1{font-size:25px}.email-settings .smtp-form,.email-settings .smtp-test{padding:18px}.email-settings .form-grid{grid-template-columns:1fr;gap:15px}.email-settings input,.email-settings select{font-size:16px}.email-settings .primary{width:100%}.service-card{padding:18px}.service-actions{align-items:stretch}.service-card .service-actions .primary{width:100%}.service-frame{padding:14px}.admin-table th,.admin-table td{padding:12px}.auth-page .auth-header{border-bottom-color:#ebbe0c}}
 @media(prefers-reduced-motion:reduce){.access-card,.primary{transition:none}.access-card:hover{transform:none}}
-.pwa-install{position:relative;margin:10px 0}.pwa-install>button{display:flex;align-items:center;justify-content:center;gap:8px;background:#fff9df;border:1px solid #eadb9c;border-radius:7px;padding:9px;width:100%;font-size:10px;color:#937329}.pwa-help{position:absolute;bottom:43px;left:0;z-index:20;border:1px solid #e4d9b7;border-radius:9px;background:#fffef6;box-shadow:0 10px 28px #40321522;padding:16px;min-width:230px;max-width:300px;text-align:left}.pwa-help>button{position:absolute;right:5px;top:5px;background:transparent;border:0;color:#7d7c68}.pwa-help p{font-size:10px;line-height:1.7;color:#7d7768}.menu-collapsed .pwa-install>button>span{display:none}@media(max-width:700px){.pwa-help{position:static;min-width:0;max-width:none;margin-top:8px}}
+.pwa-install{position:relative;margin:10px 0}.pwa-install>button{display:flex;align-items:center;justify-content:center;gap:8px;background:#fff9df;border:1px solid #eadb9c;border-radius:7px;padding:9px;width:100%;font-size:10px;color:#937329}.menu-collapsed .pwa-install>button>span{display:none}
+.pwa-help {
+ position: fixed;
+ inset: 0;
+ width: min(26rem, calc(100vw - 2rem));
+ max-height: calc(100dvh - 2rem);
+ margin: auto;
+ padding: clamp(1rem, 4vw, 1.5rem);
+ overflow: auto;
+ border: 1px solid #e4d9b7;
+ border-radius: 12px;
+ background: #fffef6;
+ color: #293139;
+ text-align: left;
+}
+.pwa-help::backdrop { background: #1e222772; }
+.pwa-help h2 { margin: 0 0 .65rem; font-size: 1.2rem; }
+.pwa-help p { font-size: .875rem; line-height: 1.55; }
+.pwa-help form { display: flex; justify-content: flex-end; margin-top: 1rem; }
+.pwa-help form button { min-height: 44px; }

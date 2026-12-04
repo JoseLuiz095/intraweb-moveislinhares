@@ -1,3 +1,19 @@
+CONECTA v0.4.10 - SOLICITACOES DE CONTA E FECHAMENTO DE CARDS
+A fila administrativa se atualiza automaticamente em ate 15 segundos.
+O formulario confirma o registro e informa conflito de usuario ou e-mail.
+Os cards flutuantes fecham com clique ou toque fora.
+Sem migracao SQL manual.
+
+CONECTA v0.4.9 - INSTALACAO DO PWA
+Corrige as instrucoes de instalacao que podiam sair da tela.
+Leia CLOUDFLARE_HOMOLOGACAO.md para o teste pelo endereco HTTPS.
+Sem migracao SQL manual.
+
+CONECTA v0.4.8 - SOLICITACOES DE CONTA E HOMOLOGACAO CLOUDFLARE
+Leia CLOUDFLARE_HOMOLOGACAO.md antes de liberar o endereco de teste.
+O login tem Solicitar conta, com aprovacao em Administracao.
+Sem migracao SQL manual. Preserve a configuracao local e o banco de dados.
+
 CONECTA v0.4.7 - AJUSTES DE LAYOUT E ANIMACOES
 Tarefas recolhidas e Sugestao tem espaco proprio.
 Grades, formularios e janelas se adaptam a telas menores.

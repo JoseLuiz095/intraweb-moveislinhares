@@ -2,11 +2,13 @@ import React,{useEffect,useRef,useState} from 'react';
 import {Mail,MessagesSquare,ExternalLink,MoreHorizontal,Link2} from 'lucide-react';
 import {availableServices} from './integrated-services';
 import './service-workspace.css';
+import {useDismissOutside} from './use-dismiss-outside';
 export default function ServiceWorkspace({service,access,api,onOpen,suggestionOpen=false,onOpenOptions}){
  const isMail=service==='email',name=isMail?'E-mail':'Rocket.Chat',origin=isMail?'https://correio.moveislinhares.com.br':'https://mlchat.moveislinhares.com.br';
  const source=availableServices(access).find(x=>x.host===new URL(origin).hostname)?.access;
  const [info,I]=useState(null),[launch,L]=useState(()=>({mode:'manual',url:origin})),[message,M]=useState(''),[busy,B]=useState(false),[username,U]=useState(''),[password,P]=useState(''),[code,C]=useState(''),[remember,R]=useState(false),[formOpen,F]=useState(false);
  const frame=useRef(null),token=useRef(null),alive=useRef(true),options=useRef(null);
+ useDismissOutside(options,true,()=>{if(options.current?.open)options.current.open=false});
  useEffect(()=>{if(suggestionOpen&&options.current)options.current.open=false},[suggestionOpen]);
  const secureOrigin=typeof window!=='undefined'&&(window.location?.protocol==='https:'||['localhost','127.0.0.1','::1','[::1]'].includes(window.location?.hostname));
  function transmit(){if(token.current&&frame.current?.contentWindow)frame.current.contentWindow.postMessage({externalCommand:'login-with-token',token:token.current},origin)}

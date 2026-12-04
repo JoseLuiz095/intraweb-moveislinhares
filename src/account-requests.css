@@ -1,0 +1,76 @@
+.account-request-form form {
+ display: grid;
+ gap: .45rem;
+}
+.account-request-form label {
+ margin-top: .35rem;
+}
+.account-request-form input {
+ width: 100%;
+ min-height: 44px;
+ padding: .55rem .75rem;
+ border: 1px solid var(--line, #d7d8d4);
+ border-radius: 8px;
+ background: var(--surface, white);
+ color: var(--ink, #253036);
+}
+.account-request-form form .auth-submit {
+ margin-top: .65rem;
+}
+.account-request-form small,
+.account-request-card time {
+ color: var(--muted, #626b70);
+}
+.auth-recover.account-auth-links {
+ display: flex;
+ flex-wrap: wrap;
+ justify-content: space-between;
+ gap: .4rem 1rem;
+}
+.account-request-success {
+ padding: .7rem .9rem;
+ border-radius: 8px;
+ background: #e6f3e9;
+ color: #205635;
+}
+.account-request-card {
+ margin-top: 1rem;
+ display: grid;
+ gap: .85rem;
+ background: var(--surface, white);
+ border: 1px solid var(--line, #d7d8d4);
+ border-radius: 12px;
+ padding: clamp(1rem, 3vw, 1.5rem);
+ overflow-wrap: anywhere;
+}
+.account-request-card h2,
+.account-request-card p {
+ margin: 0;
+}
+.account-request-card h2 {
+ font-size: 1.11rem;
+}
+.account-request-card fieldset {
+ min-width: 0;
+ margin: 0;
+ padding: .5rem .85rem;
+ border: 1px solid var(--line, #d7d8d4);
+ border-radius: 8px;
+ display: flex;
+ flex-wrap: wrap;
+ gap: .3rem 1rem;
+}
+.account-request-card fieldset label {
+ display: inline-flex;
+ gap: .4rem;
+ min-height: 32px;
+ align-items: center;
+}
+.account-request-card fieldset input {
+ width: auto;
+}
+.account-request-actions {
+ display: flex;
+ flex-wrap: wrap;
+ gap: .6rem;
+}

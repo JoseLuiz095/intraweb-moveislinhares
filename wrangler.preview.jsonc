@@ -1,0 +1,9 @@
+{
+  "name": "conecta-intranet-previa",
+  "compatibility_date": "2026-12-04",
+  "workers_dev": false,
+  "preview_urls": false,
+  "assets": {
+    "directory": "./dist"
+  }
+}

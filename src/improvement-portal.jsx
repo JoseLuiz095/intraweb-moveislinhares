@@ -1,14 +1,17 @@
 import React, {useEffect, useRef, useState} from 'react';
 import {X} from 'lucide-react';
 import './improvement-portal.css';
+import {useDismissOutside} from './use-dismiss-outside';
 
-export default function ImprovementPortal({api, open, onClose}) {
+export default function ImprovementPortal({api, open, onClose, trigger}) {
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
   const [busy, setBusy] = useState(false);
   const [feedback, setFeedback] = useState(null);
   const sending = useRef(false);
   const heading = useRef(null);
+  const panel = useRef(null);
+  useDismissOutside(panel,open,()=>onClose(false),trigger);
 
   useEffect(() => {
     if (open) heading.current?.focus();
@@ -38,7 +41,7 @@ export default function ImprovementPortal({api, open, onClose}) {
     }
   }
 
-  return <section id="improvement-card" className="improvement-portal" role="dialog"
+  return <section ref={panel} id="improvement-card" className="improvement-portal" role="dialog"
     aria-labelledby="improvement-heading" hidden={!open} onKeyDown={event => {
       if (event.key === 'Escape') {
         event.stopPropagation();

@@ -5,6 +5,7 @@ from pathlib import Path
 from http.cookies import SimpleCookie
 from threading import Lock
 from datetime import datetime, timezone, timedelta
+from collections import deque
 import personal_events
 import tasks
 import polls
@@ -24,6 +25,7 @@ ROOT=Path(__file__).resolve().parent
 DSN=os.environ.get('DATABASE_URL','')
 if not DSN: raise SystemExit('Defina DATABASE_URL antes de iniciar. Consulte LEIA_PRIMEIRO.txt')
 SESSIONS={}; ATTEMPTS={}; RESET_ATTEMPTS={}; IMPROVEMENT_ATTEMPTS={}; SERVICE_ATTEMPTS={}; SERVICE_LOCKS={}; LOCK=Lock()
+ACCOUNT_REQUEST_ATTEMPTS = deque()
 JWT_SECRET=secrets.token_bytes(32)
 MANAGED_AREAS={'events','stories','posts'}
 def can_manage(user, area):
@@ -39,6 +41,10 @@ def checkpw(p,h):
 def clean(u): return {k:v for k,v in u.items() if k not in ('passwordHash','zimbraAccount')}
 def load(c,k):return [r[0] for r in c.execute('select data from records where kind=%s order by id',(k,)).fetchall()]
 def put(c,k,v):c.execute('insert into records(kind,id,data) values(%s,%s,%s) on conflict(kind,id) do update set data=excluded.data',(k,v['id'],Jsonb(v)))
+def lock_account_changes(c):
+ c.execute('select pg_advisory_xact_lock(hashtextextended(%s,0))',('conecta:user-email',))
+def same_account(left,right):
+ return any(str(left.get(key,'')).strip().lower()==right[key] for key in ('login','email'))
 def init():
  with conn() as c:
   c.execute('create table if not exists records (kind text not null, id text not null, data jsonb not null, primary key(kind,id))')
@@ -63,6 +69,8 @@ def bootstrap():
   if load(c,'users'):raise SystemExit('Ja existe usuario cadastrado; criacao cancelada.')
   name=input('Nome: ').strip();login=input('Login: ').strip();p=getpass.getpass('Senha: ');q=getpass.getpass('Confirme: ')
   if not name or not login or not p or p!=q:raise SystemExit('Dados invalidos.')
+  lock_account_changes(c)
+  if load(c,'users'):raise SystemExit('Ja existe usuario cadastrado; criacao cancelada.')
   put(c,'users',{'id':secrets.token_hex(12),'name':name,'login':login,'groups':['TI'],'role':'Administrador','active':True,'passwordHash':hashpw(p),'mustChangePassword':False})
  print('Administrador criado.')
 def visible(item,u,groups):
@@ -105,6 +113,12 @@ class H(BaseHTTPRequestHandler):
   if path=='/api/version':return self.send(200,{'version':(ROOT/'VERSION').read_text(encoding='utf8').strip(),'application':'conecta-intranet'})
   s=self.session()
   if path=='/api/session':return self.send(200,{'user':clean(s[0]),'csrf':s[1]['csrf']} if s else {'user':None})
+  if path=='/api/account-requests':
+   if not s or s[0].get('role')!='Administrador' or s[0].get('mustChangePassword'):
+    return self.send(403,{'error':'Sem permissão.'})
+   with conn() as c:
+    pending=[clean(item) for item in load(c,'account_requests') if item['status']=='pending']
+   return self.send(200,{'requests':sorted(pending,key=lambda item:item['createdAt'])})
   if path=='/api/smtp':
    if not s or s[0].get('role')!='Administrador':return self.send(403,{'error':'Sem permissão.'})
    with conn() as c:config=next(iter(load(c,'smtp_settings')),None)
@@ -218,6 +232,68 @@ class H(BaseHTTPRequestHandler):
    return self.send(502,{'error':'O envio não foi confirmado pelo servidor de e-mail. Guarde o relato e contate a TI se o problema persistir.'})
   return self.send(200,{'ok':True})
 
+ def request_account(self,payload):
+  if not isinstance(payload,dict):
+   return self.send(400,{'error':'Preencha os dados da solicitação.'})
+  name,login,email,password=(payload.get(key) for key in ('name','login','email','password'))
+  if not all(isinstance(value,str) for value in (name,login,email,password)):
+   return self.send(400,{'error':'Preencha os dados da solicitação.'})
+  name,login,email=name.strip(),login.strip().lower(),email.strip().lower()
+  if not 2<=len(name)<=120 or not re.fullmatch(r'[a-z0-9][a-z0-9._-]{2,63}',login):
+   return self.send(400,{'error':'Informe seu nome e um usuário de 3 a 64 caracteres, usando letras sem acento, números, ponto, hífen ou sublinhado.'})
+  if len(email)>254 or not re.fullmatch(r'[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+',email):
+   return self.send(400,{'error':'Informe um e-mail válido.'})
+  if not 12<=len(password)<=128 or not password.strip():
+   return self.send(400,{'error':'Crie uma senha de 12 a 128 caracteres para o Conecta.'})
+  now=time.monotonic()
+  with LOCK:
+   while ACCOUNT_REQUEST_ATTEMPTS and ACCOUNT_REQUEST_ATTEMPTS[0]<=now-60:
+    ACCOUNT_REQUEST_ATTEMPTS.popleft()
+   limited=len(ACCOUNT_REQUEST_ATTEMPTS)>=20
+   if not limited:ACCOUNT_REQUEST_ATTEMPTS.append(now)
+  if limited:return self.send(429,{'error':'Muitas solicitações no momento. Tente novamente em um minuto.'})
+  request={'id':secrets.token_hex(16),'name':name,'login':login,'email':email,
+           'status':'pending','createdAt':datetime.now(timezone.utc).isoformat()}
+  request['passwordHash']=hashpw(password)
+  with conn() as c:
+   lock_account_changes(c)
+   users=load(c,'users')
+   pending=(item for item in load(c,'account_requests') if item['status']=='pending')
+   if any(same_account(item,request) for item in users) or any(same_account(item,request) for item in pending):
+    return self.send(409,{'error':'O usuário ou e-mail informado já está em uso em um cadastro ou solicitação. Confira os dados ou fale com a TI.'})
+   put(c,'account_requests',request)
+  return self.send(202,{'message':'Solicitação registrada e disponível para a TI. Aguarde a aprovação para entrar.'})
+ def review_account_request(self,payload,reviewer):
+  if reviewer.get('role')!='Administrador':
+   return self.send(403,{'error':'Sem permissão.'})
+  if not isinstance(payload,dict):
+   return self.send(400,{'error':'Decisão inválida.'})
+  ident,decision=payload.get('id'),payload.get('decision')
+  if not isinstance(ident,str) or decision not in ('approve','reject'):
+   return self.send(400,{'error':'Decisão inválida.'})
+  groups=payload.get('groups',[]) if decision=='approve' else []
+  if not isinstance(groups,list) or any(not isinstance(group,str) for group in groups):
+   return self.send(400,{'error':'Grupos inválidos.'})
+  with conn() as c:
+   lock_account_changes(c)
+   request=next((item for item in load(c,'account_requests') if item['id']==ident),None)
+   if not request or request['status']!='pending':
+    return self.send(409,{'error':'Esta solicitação já foi analisada ou está indisponível. Recarregue a fila.'})
+   if decision=='approve':
+    active_groups={group['name'] for group in load(c,'groups') if group.get('active')}
+    if not set(groups)<=active_groups:
+     return self.send(400,{'error':'Selecione apenas grupos ativos.'})
+    if any(same_account(item,request) for item in load(c,'users')):
+     return self.send(409,{'error':'Já existe uma conta com este usuário ou e-mail. Confira o cadastro antes de decidir.'})
+    user={key:request[key] for key in ('name','login','email','passwordHash')}
+    user.update(id=secrets.token_hex(16),role='Colaborador',groups=sorted(set(groups)),
+                active=True,mustChangePassword=False)
+    put(c,'users',user)
+   reviewed=clean(request)
+   reviewed.update(status='approved' if decision=='approve' else 'rejected',
+                   reviewedBy=reviewer['id'],reviewedAt=datetime.now(timezone.utc).isoformat())
+   put(c,'account_requests',reviewed)
+  return self.send(200,{'ok':True})
  def do_POST(self):
   try:self.post()
   except (ValueError,KeyError,TypeError,psycopg.IntegrityError):self.send(400,{'error':'Dados inválidos ou já cadastrados.'})
@@ -225,8 +301,12 @@ class H(BaseHTTPRequestHandler):
   origin=self.headers.get('Origin','');op=urlparse(origin)
   if not origin or op.netloc!=self.headers.get('Host') or op.scheme not in ('http','https'):return self.send(403,{'error':'Origem inválida.'})
   n=int(self.headers.get('Content-Length','0'))
-  if n>4500000:return self.send(413,{'error':'Dados excedem o limite.'})
-  o=json.loads(self.rfile.read(n) or b'{}');path=urlparse(self.path).path
+  path=urlparse(self.path).path
+  limit=4096 if path in ('/api/account-requests','/api/account-requests/review') else 4500000
+  if not 0<=n<=limit:return self.send(413,{'error':'Dados excedem o limite.'})
+  o=json.loads(self.rfile.read(n) or b'{}')
+  if path=='/api/account-requests':
+   return self.request_account(o)
   if path=='/api/forgot-password':
    ip=self.client_address[0];now=time.time()
    with LOCK:
@@ -294,6 +374,8 @@ class H(BaseHTTPRequestHandler):
     put(c,'users',u);c.execute('delete from password_resets where user_id=%s',(u['id'],))
    return self.send(200,{'user':clean(u)})
   if u.get('mustChangePassword'):return self.send(403,{'error':'Altere sua senha.'})
+  if path=='/api/account-requests/review':
+   return self.review_account_request(o,u)
   if path=='/api/improvements':
    return self.submit_improvement(o,u)
   if path in ('/api/services/connect','/api/services/launch','/api/services/forget'):
@@ -430,6 +512,7 @@ class H(BaseHTTPRequestHandler):
   if k not in ('posts','stories','events') and not str(v.get('name','')).strip():raise ValueError()
   with conn() as c:
    if k=='access':c.execute('select pg_advisory_xact_lock(hashtextextended(%s,0))',('conecta:access-organization',))
+   if k in ('users','groups'):lock_account_changes(c)
    old=next((x for x in load(c,k) if x['id']==v['id']),None)
    if k=='stories' and old and story_expired(old):return self.send(409,{'error':'Este story expirou. Use Republicar para preservar o histórico.'})
    if k=='users':
@@ -437,7 +520,6 @@ class H(BaseHTTPRequestHandler):
     if not isinstance(email,str) or len(email)>254:raise ValueError()
     email=email.strip().lower()
     if email and not re.fullmatch(r'[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+',email):return self.send(400,{'error':'E-mail inválido.'})
-    c.execute('select pg_advisory_xact_lock(hashtextextended(%s,0))',('conecta:user-email',))
     if email and any(x.get('id')!=v['id'] and str(x.get('email','')).lower()==email for x in load(c,'users')):return self.send(400,{'error':'Este e-mail já está cadastrado.'})
     if old and 'zimbraAccount' in old:v['zimbraAccount']=old['zimbraAccount']
     else:v.pop('zimbraAccount',None)
